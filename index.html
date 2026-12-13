@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>CARLUTUS BRAWL - @Carlutus</title>
+<script>
+  const f = document.createElement("link");
+  f.rel = "stylesheet";
+  f.href = "https://" + ["fonts", "googleapis", "com"].join(".") + "/css2?family=Fredoka:wght@500;700&family=Lilita+One&display=swap";
+  document.head.appendChild(f);
+</script>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="header-yt">
+  <h1>🎡 CARLUTUS BRAWL</h1>
+  <a href="https://youtube.com" target="_blank" class="btn-yt">▶ @Carlutus</a>
+</div>
+
+<div class="nav-tabs">
+  <button class="tab-btn activo" id="tabRuleta" onclick="cambiarVista('ruleta')">🎡 Ruletas de Builds</button>
+  <button class="tab-btn" id="tabBuscador" onclick="cambiarVista('buscador')">🔍 Buscador por #Tag</button>
+</div>
+
+<!-- VISTA 1: RULETAS -->
+<div id="vistaRuleta">
+  <div id="bannerCuentaActiva" class="banner-cuenta" style="display:none;">
+    <div>
+      🔗 <b>Modo Cuenta Activo:</b> <span id="nombreCuentaRuleta" style="color:#ffcc00;">---</span>
+      <select id="filtroCuenta" onchange="aplicarFiltroCuenta()" class="select-filtro">
+        <option value="todos">Todos sus Brawlers</option>
+        <option value="max">Solo Fuerza 11</option>
+        <option value="bajos">Menos de 500 copas</option>
+      </select>
+    </div>
+    <button class="btn-desconectar" onclick="desactivarModoCuenta()">✖ Usar todos los del juego</button>
+  </div>
+
+  <div class="controles-top">
+    <label><input type="checkbox" id="chkNoRepetir" checked> Eliminar Brawler al salir</label>
+    <label><input type="checkbox" id="chkSonido" checked> Efectos</label>
+    <label>🎵 Música: 
+      <select id="selectMusica" onchange="cambiarEstiloMusica()" style="background:#0f1322; color:#fff; border:1px solid #00d2ff; border-radius:6px; padding:3px 8px; font-family:inherit;">
+        <option value="draco" selected>🐉 A Draco Tale (DragonForce)</option>
+        <option value="melodie">🎤 Melodie's Melody</option>
+        <option value="circo">🎪 Bizarre Circus (Season 21)</option>
+        <option value="halloween">🎃 Brawl-o-Ween Menu</option>
+        <option value="brawlidays">❄️ Brawlidays 2020</option>
+        <option value="starrnova">🌟 Starr Nova Theme</option>
+        <option value="thunder">🐸 Thunder Frogs (Season 56)</option>
+        <option value="duolingo">🦉 Brawl Stars x Duolingo</option>
+        <option value="off">🔇 Apagada</option>
+      </select>
+    </label>
+    <button class="btn-reset" onclick="reiniciarSesion()">🔄 Reiniciar</button>
+  </div>
+
+  <div class="contenedor-ruletas">
+    <div class="columna">
+      <h2>1. ELIGE CALIDAD</h2>
+      <div class="ruleta-box">
+        <div class="flecha"></div>
+        <canvas id="ruletaCalidad" width="290" height="290"></canvas>
+      </div>
+      <button class="btn-accion" id="btnCalidad" onclick="girarCalidad()">GIRAR CALIDAD</button>
+    </div>
+
+    <div class="columna">
+      <h2 id="tituloBrawler">2. BRAWLERS (---)</h2>
+      <div class="ruleta-box">
+        <div class="flecha"></div>
+        <canvas id="ruletaBrawler" width="290" height="290"></canvas>
+      </div>
+      <button class="btn-accion" id="btnBrawler" onclick="girarBrawler()" disabled>GIRAR BRAWLER</button>
+    </div>
+  </div>
+
+  <div class="dado-box">
+    <div class="dado-visual" id="dadoIcono"><span style="font-size:2rem;">🎲</span></div>
+    <div class="modo-info">
+      <div class="modo-titulo">Modo de Juego</div>
+      <div class="modo-resultado" id="modoTexto">Pulsa el dado</div>
+    </div>
+    <button class="btn-dado" id="btnDado" onclick="tirarDadoModo()">TIRAR DADO</button>
+  </div>
+
+  <div class="tarjeta" id="tarjeta">
+    <div class="calidad-badge" id="calidadTag" style="background:#555;color:#fff;">ESPERANDO GIRO</div>
+    <div class="nombre-brawler" id="nombreBrawler">???</div>
+    <div class="grid-build">
+      <div class="dato" style="border-color:#68fd58">🟢 <b>Gadget:</b><br><span id="gadget">---</span></div>
+      <div class="dato" style="border-color:#ffcc00">⭐ <b>Estelar:</b><br><span id="estelar">---</span></div>
+      <div class="dato" style="border-color:#00d2ff">⚙️ <b>Refuerzo 1:</b><br><span id="refuerzo1">---</span></div>
+      <div class="dato" style="border-color:#00d2ff">⚙️ <b>Refuerzo 2:</b><br><span id="refuerzo2">---</span></div>
+      <div class="dato full" style="border-color:#d850ff">🟣 <b>Hipercarga:</b> <span id="hiper">---</span></div>
+    </div>
+    <div class="marca-agua">Creado por <b>@Carlutus</b></div>
+  </div>
+
+  <div class="historial-box">
+    <div class="historial-titulo">📜 Brawlers que ya han salido (<span id="contadorSalidos">0</span>)</div>
+    <div class="historial-lista" id="listaHistorial"></div>
+  </div>
+</div>
+
+<!-- VISTA 2: BUSCADOR #TAG -->
+<div id="vistaBuscador" style="display:none;">
+  <div class="buscador-caja">
+    <h2>🔍 CONSULTAR PERFIL OFICIAL</h2>
+    <div id="favoritosBox" class="favoritos-lista"></div>
+    <div class="input-grupo">
+      <input type="text" id="inputTag" placeholder="Ej: #GRCCC0UPG" maxlength="15">
+      <button class="btn-accion" style="width:auto;" onclick="buscarJugador()">BUSCAR</button>
+    </div>
+    <p id="mensajeEstado" class="estado-texto"></p>
+  </div>
+
+  <div id="resultadoJugador" style="display:none;">
+    <div class="perfil-card">
+      <div class="perfil-header">
+        <div class="perfil-identidad">
+          <img id="perfilIcono" src="" alt="Icono" class="icono-jugador">
+          <div>
+            <span class="tag-badge" id="perfilTag">#---</span>
+            <button class="btn-fav" id="btnGuardarFav" onclick="guardarFavoritoActual()">⭐ Guardar</button>
+            <h2 class="perfil-nombre" id="perfilNombre">Jugador</h2>
+            <div class="perfil-club" id="perfilClub">🛡️ Sin Club</div>
+          </div>
+        </div>
+        <div class="trofeos-box">
+          <div class="trofeos-num">🏆 <span id="perfilTrofeos">0</span></div>
+          <div class="trofeos-max">Máx: <span id="perfilMaxTrofeos">0</span></div>
+        </div>
+      </div>
+
+      <button class="btn-conectar-ruleta" onclick="enviarCuentaARuleta()">🎡 USAR ESTA CUENTA EN LA RULETA (Builds reales)</button>
+
+      <div class="stats-grid" style="margin-top:15px;">
+        <div class="stat-item">⚔️ <b>Victorias 3v3:</b><br><span id="stat3v3">0</span></div>
+        <div class="stat-item">💀 <b>Solo:</b><br><span id="statSolo">0</span></div>
+        <div class="stat-item">👥 <b>Dúo:</b><br><span id="statDuo">0</span></div>
+        <div class="stat-item">⭐ <b>Brawlers:</b><br><span id="statBrawlers">0</span></div>
+        <div class="stat-item" style="grid-column: span 2; border:1px solid #d850ff;">✨ <b>Prestigios (+1000 🏆):</b> <span id="statPrestigio">0</span></div>
+      </div>
+    </div>
+
+    <h3 style="color:#ffcc00; margin-top:25px;">🏅 BRAWLERS DEL JUGADOR</h3>
+    <div class="brawlers-grid" id="gridBrawlersJugador"></div>
+  </div>
+</div>
+
+<audio id="reproductorBrawl" loop></audio>
+<script src="brawlers.js"></script>
+<script src="app.js"></script>
+<script src="buscador.js"></script>
+</body>
+</html>
