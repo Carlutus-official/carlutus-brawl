@@ -1,11 +1,12 @@
 let ultimoJugadorCargado = null;
 
 function cambiarVista(vista) {
-  const esRuleta = vista === "ruleta";
-  document.getElementById("vistaRuleta").style.display = esRuleta ? "block" : "none";
-  document.getElementById("vistaBuscador").style.display = esRuleta ? "none" : "block";
-  document.getElementById("tabRuleta").classList.toggle("activo", esRuleta);
-  document.getElementById("tabBuscador").classList.toggle("activo", !esRuleta);
+  document.getElementById("vistaRuleta").style.display = vista === "ruleta" ? "block" : "none";
+  document.getElementById("vistaBuscador").style.display = vista === "buscador" ? "block" : "none";
+  document.getElementById("vistaComparador").style.display = vista === "comparador" ? "block" : "none";
+  document.getElementById("tabRuleta").classList.toggle("activo", vista === "ruleta");
+  document.getElementById("tabBuscador").classList.toggle("activo", vista === "buscador");
+  document.getElementById("tabComparador").classList.toggle("activo", vista === "comparador");
 }
 
 document.getElementById("inputTag").addEventListener("keypress", (e) => {
@@ -50,7 +51,7 @@ async function buscarJugador() {
   try {
     const respuesta = await fetch(`/api/jugador/${encodeURIComponent(rawTag)}`);
     if (!respuesta.ok) {
-      estado.innerText = respuesta.status === 404 ? "❌ No existe ningún jugador con ese #Tag." : `⚠️ Error ${respuesta.status}: Revisa Konsole.`;
+      estado.innerText = respuesta.status === 404 ? "❌ No existe ningún jugador con ese #Tag." : `⚠️ Error ${respuesta.status}: Revisa Render.`;
       return;
     }
     const datos = await respuesta.json();
@@ -59,7 +60,7 @@ async function buscarJugador() {
     mostrarPerfil(datos);
     if (typeof tocarSonido === "function") tocarSonido("ganar");
   } catch (err) {
-    estado.innerText = "🔌 Enciende primero python puente.py en Konsole.";
+    estado.innerText = "🔌 Error de conexión con el servidor.";
   }
 }
 
@@ -95,9 +96,7 @@ function mostrarPerfil(j) {
     <div class="brawler-mini" style="${b.highestTrophies >= 1000 ? 'border-color:#d850ff; box-shadow: 0 0 10px rgba(216,80,255,0.4);' : ''}">
       <div class="brawler-mini-nom">${b.name}</div>
       <div class="brawler-mini-copas">🏆 ${b.trophies} <span style="font-size:0.7rem;color:#888;">(Máx ${b.highestTrophies})</span></div>
-                  <div class="brawler-mini-fuerza">⚡ Fuerza ${b.power}</div>
-
-
+      <div class="brawler-mini-fuerza">⚡ Fuerza ${b.power}</div>
     </div>
   `).join("");
 }
