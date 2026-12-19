@@ -223,13 +223,11 @@ function reiniciarAlbumStarr() {
   guardarProgresoStarr();
 }
 
-
 const aliasEspanolIngles = {
   "SEORP": "MRP",
   "SENORP": "MRP",
   "GENIO": "GENE",
-  "LARRYYLAWRIE": "LARRYLAWRIE",
-  "THUNDERFROGS": "THUNDERFROGS" // Si en inglés se llama distinto en la API, lo detectamos por nombre
+  "LARRYYLAWRIE": "LARRYLAWRIE"
 };
 
 async function cargarRetratosOficiales() {
@@ -239,41 +237,11 @@ async function cargarRetratosOficiales() {
     const resp = await fetch(`https://${apiHost}/v1/brawlers`);
     if (!resp.ok) return;
     const data = await resp.json();
-    
     (data.list || []).forEach(b => {
       const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      // Usamos directamente la propiedad imageUrl que devuelve la API (es el retrato cuadrado oficial)
       if (b.imageUrl) {
         mapaRetratosBrawlers[clave] = b.imageUrl;
       }
-    });
-    actualizarVistaStarr();
-  } catch (e) {
-    console.error("Error cargando retratos:", e);
-  }
-}
-
-function obtenerFotoBrawler(nombre) {
-  let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
-
-  // Devuelve la URL real de la API; si aún no ha cargado o no existe, queda vacío sin poner caras falsas
-  return mapaRetratosBrawlers[clave] || "";
-}
-
-cargarRetratosOficiales();
-
-
-async function cargarRetratosOficiales() {
-  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
-  try {
-    const resp = await fetch("/api/retratos");
-    if (!resp.ok) return;
-    const data = await resp.json();
-    const cdn = ["cdn", "brawlify", "com"].join(".");
-    (data.list || []).forEach(b => {
-      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      mapaRetratosBrawlers[clave] = `https://${cdn}/brawlers/borders/${b.id}.png`;
     });
     actualizarVistaStarr();
   } catch (e) {}
@@ -282,19 +250,8 @@ async function cargarRetratosOficiales() {
 function obtenerFotoBrawler(nombre) {
   let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
-
-  // 1. Primero busca por su nombre real exacto en la lista oficial
-  if (mapaRetratosBrawlers[clave]) return mapaRetratosBrawlers[clave];
-
-  // 2. Respaldo por ID si aún está cargando la lista
-  const id = idsBrawlersOficiales[clave];
-  const cdn = ["cdn", "brawlify", "com"].join(".");
-  if (!id) return "";
-  return `https://${cdn}/brawlers/borders/${id}.png`;
+  return mapaRetratosBrawlers[clave] || "";
 }
-
-cargarRetratosOficiales();
-
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
@@ -323,16 +280,15 @@ function actualizarVistaStarr() {
     const foto = obtenerFotoBrawler(b.nombre);
 
     if (loTiene) {
-      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">
-                <img src="${foto}" alt="${b.nombre}" class="album-retrato" onerror="this.style.display='none'">
-                <span>${b.nombre}</span>
-              </div>`;
+      const imgHtml = foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato" onerror="this.style.display='none'">` : "";
+      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">${imgHtml}<span>${b.nombre}</span></div>`;
     } else {
       return `<div class="album-item album-lock">🔒<br>???</div>`;
     }
   }).join("");
 }
 
+cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
 
 (async function verificarAccesoDev() {
