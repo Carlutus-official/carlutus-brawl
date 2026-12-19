@@ -7,7 +7,7 @@ function cambiarVolumenMusica(val) {
 function siguienteCancion() {
   const sel = document.getElementById("selectMusica");
   if (!sel) return;
-  const totalOpciones = sel.options.length - 1; // Excluimos "Apagada" (última opción)
+  const totalOpciones = sel.options.length - 1;
   let siguienteIdx = sel.selectedIndex + 1;
   if (siguienteIdx >= totalOpciones) siguienteIdx = 0;
   sel.selectedIndex = siguienteIdx;
@@ -41,7 +41,6 @@ function iniciarBrawldle() {
   document.getElementById("inputBrawldle").disabled = false;
   document.getElementById("rachaBrawldle").innerText = brawldleRacha;
 
-  // Rellenar autocompletado
   const datalist = document.getElementById("listaBrawlersSugerencias");
   if (datalist && datalist.options.length === 0) {
     datalist.innerHTML = lista.map(b => `<option value="${b.nombre}">`).join("");
@@ -84,6 +83,10 @@ function probarIntentoBrawldle() {
   if (esNombre) {
     brawldleRacha++;
     localStorage.setItem("brawldleRacha", brawldleRacha);
+    if (typeof darRecompensaJuego === "function") {
+      const bonusMonedas = brawldleIntentos <= 3 ? 50 : 0;
+      darRecompensaJuego(1, bonusMonedas, "¡Brawldle acertado!");
+    }
     document.getElementById("rachaBrawldle").innerText = brawldleRacha;
     document.getElementById("brawldleMensaje").innerHTML = `🎉 <b>¡ACERTASTE!</b> Era <b>${brawldleSecreto.nombre}</b> en ${brawldleIntentos} intentos.`;
     input.disabled = true;
@@ -154,6 +157,10 @@ function responderHoL(eleccion) {
 
   if (acierto) {
     holPuntos++;
+    if (typeof darRecompensaJuego === "function") {
+      const dropBonus = (holPuntos % 3 === 0) ? 1 : 0;
+      darRecompensaJuego(dropBonus, 30, dropBonus ? "¡Racha de 3 en Copas!" : "");
+    }
     if (holPuntos > holRecord) {
       holRecord = holPuntos;
       localStorage.setItem("holRecord", holRecord);
