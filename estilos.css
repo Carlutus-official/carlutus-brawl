@@ -79,3 +79,20 @@ h1, h2, h3, button, .nombre-brawler, .perfil-nombre, .trofeos-num, .modo-resulta
   font-family: 'Lilita One', 'Arial Black', sans-serif;
   letter-spacing: 0.8px;
 }
+
+.comparador-inputs { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.comparador-inputs input { background: #0f1322; border: 3px solid #00d2ff; border-radius: 10px; padding: 12px; color: #fff; font-family: inherit; font-size: 1.05rem; text-transform: uppercase; width: 200px; text-align: center; }
+.vs-badge { background: #ff3b3b; color: #fff; border: 2px solid #000; border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; font-family: 'Lilita One', sans-serif; font-size: 1.1rem; box-shadow: 0 3px 0 #000; }
+
+.marcador-1v1 { background: #161d33; border: 4px solid #ffcc00; border-radius: 18px; padding: 20px; display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.6); }
+.jugador-col { display: flex; flex-direction: column; align-items: center; width: 170px; }
+.puntos-1v1 { background: #0f1322; border: 2px solid #00d2ff; color: #00d2ff; padding: 4px 14px; border-radius: 20px; font-size: 1.1rem; }
+.ganador-centro { font-family: 'Lilita One', sans-serif; font-size: 1.5rem; color: #68fd58; text-shadow: 2px 2px 0 #000; text-align: center; max-width: 220px; }
+
+.filas-comp-box { margin-top: 15px; display: flex; flex-direction: column; gap: 8px; }
+.fila-stat { background: #161d33; border: 2px solid #2b365e; border-radius: 12px; padding: 12px 16px; display: grid; grid-template-columns: 1fr 1.3fr 1fr; align-items: center; }
+.val-izq { text-align: left; font-size: 1.1rem; font-weight: bold; }
+.cat-centro { text-align: center; font-size: 0.9rem; color: #8fa1d1; }
+.val-der { text-align: right; font-size: 1.1rem; font-weight: bold; }
+.gana-stat { color: #68fd58; text-shadow: 0 0 8px rgba(104, 253, 88, 0.4); }
+.pierde-stat { color: #888; }
