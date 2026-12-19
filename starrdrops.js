@@ -175,7 +175,7 @@ function abrirStarrDropFinal(nivelRareza) {
 }
 
 function comprarStarrNormal() {
-  if (starrEstado.monedas < 150) {
+  if (starrEstado.monedas < 200) {
     document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 150 Monedas. ¡Juega Brawldle o ¿Quién tiene más copas? para ganar!";
     return;
   }
@@ -185,7 +185,7 @@ function comprarStarrNormal() {
 }
 
 function comprarLegendario() {
-  if (starrEstado.monedas < 500) {
+  if (starrEstado.monedas < 1000) {
     document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 500 Monedas para un Starr Drop Legendario.";
     return;
   }
@@ -195,7 +195,7 @@ function comprarLegendario() {
 }
 
 function canjearBrawlerCreditos() {
-  if (starrEstado.creditos < 300) {
+  if (starrEstado.creditos < 250) {
     document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 300 Créditos para desbloquear un Brawler.";
     return;
   }
