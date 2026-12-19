@@ -277,3 +277,57 @@ function actualizarVistaStarr() {
 
 cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
+// --- MODO DESARROLLADOR PRIVADO (VERIFICADO POR SERVIDOR) ---
+(async function verificarAccesoDev() {
+  const params = new URLSearchParams(window.location.search);
+  const clave = params.get("dev");
+  if (!clave) return;
+
+  try {
+    const resp = await fetch(`/api/dev?pass=${encodeURIComponent(clave)}`);
+    if (resp.ok) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      abrirPanelDesarrollador();
+    }
+  } catch (e) {}
+})();
+
+function abrirPanelDesarrollador() {
+  if (document.getElementById("panelDevFlotante")) return;
+
+  const panel = document.createElement("div");
+  panel.id = "panelDevFlotante";
+  panel.style.cssText = "position:fixed; bottom:15px; right:15px; background:#0f1322; border:3px solid #ff3b3b; border-radius:16px; padding:15px; z-index:9998; box-shadow:0 10px 30px rgba(0,0,0,0.9); text-align:center; max-width:260px;";
+  panel.innerHTML = `
+    <div style="color:#ff3b3b; font-weight:bold; margin-bottom:10px; font-size:1.1rem;">🛠️ PANEL DEV @CARLUTUS</div>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button onclick="devDarRecursos(20, 5000, 2500)" style="background:#ffcc00; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎁 +20 Drops | +5000 🪙 | +2500 🎟️</button>
+      <button onclick="devDesbloquearTodos()" style="background:#d850ff; color:#fff; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🌟 Desbloquear Todo el Álbum</button>
+      <button onclick="devResetLimites()" style="background:#00d2ff; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🔄 Resetear Límite Diario (0/3)</button>
+      <button onclick="document.getElementById('panelDevFlotante').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px; cursor:pointer; margin-top:4px;">✖ Cerrar Panel</button>
+    </div>
+  `;
+  document.body.appendChild(panel);
+}
+
+function devDarRecursos(drops, monedas, tickets) {
+  starrEstado.drops = (starrEstado.drops || 0) + drops;
+  starrEstado.monedas = (starrEstado.monedas || 0) + monedas;
+  starrEstado.creditos = (starrEstado.creditos || 0) + tickets;
+  guardarProgresoStarr();
+  if (typeof tocarSonido === "function") tocarSonido("ganar");
+}
+
+function devDesbloquearTodos() {
+  const todos = obtenerTodosLosBrawlersStarr();
+  starrEstado.desbloqueados = todos.map(b => b.nombre);
+  guardarProgresoStarr();
+  if (typeof tocarSonido === "function") tocarSonido("ganar");
+}
+
+function devResetLimites() {
+  const hoy = new Date().toLocaleDateString("es-ES");
+  localStorage.setItem("carlutusLimites", JSON.stringify({ fecha: hoy, brawldle: 0, hol: 0 }));
+  alert("✅ Límites diarios de minijuegos reseteados a 0/3.");
+}
+
