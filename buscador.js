@@ -4,10 +4,14 @@ function cambiarVista(vista) {
   document.getElementById("vistaRuleta").style.display = vista === "ruleta" ? "block" : "none";
   document.getElementById("vistaBuscador").style.display = vista === "buscador" ? "block" : "none";
   document.getElementById("vistaComparador").style.display = vista === "comparador" ? "block" : "none";
+  document.getElementById("vistaMinijuegos").style.display = vista === "minijuegos" ? "block" : "none";
   document.getElementById("tabRuleta").classList.toggle("activo", vista === "ruleta");
   document.getElementById("tabBuscador").classList.toggle("activo", vista === "buscador");
   document.getElementById("tabComparador").classList.toggle("activo", vista === "comparador");
+  document.getElementById("tabMinijuegos").classList.toggle("activo", vista === "minijuegos");
+  if (vista === "minijuegos" && typeof iniciarBrawldle === "function" && !brawldleSecreto) iniciarBrawldle();
 }
+
 
 document.getElementById("inputTag").addEventListener("keypress", (e) => {
   if (e.key === "Enter") buscarJugador();
