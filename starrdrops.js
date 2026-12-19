@@ -244,22 +244,18 @@ const idsBrawlersOficiales = {
   "CLANCY": 16000083, "MOE": 16000084, "KENJI": 16000085, "SHADE": 16000086, "JUJU": 16000087,
   "MEEPLE": 16000089, "OLLIE": 16000090, "LUMI": 16000091, "FINX": 16000092, "JAE-YONG": 16000093,
   "JAEYONG": 16000093, "KAZE": 16000094, "ALLI": 16000095, "TRUNK": 16000096, "MINA": 16000097,
-  "ZIGGY": 16000098, "GIGI": 16000099, "PIERCE": 16000100, "GLOWBERT": 16000101, "SIRIUS": 16000102,   "NAJIA": 16000103, "DAMIAN": 16000104, "STARRNOVA": 16000105, "WENDY": 16000106,
+  "ZIGGY": 16000098, "GIGI": 16000099, "PIERCE": 16000100, "GLOWBERT": 16000101, "SIRIUS": 16000102,
+  "NAJIA": 16000103, "DAMIAN": 16000104, "STARRNOVA": 16000105, "WENDY": 16000106,
   "COSMO": 16000107, "VINCE": 16000108, "REY": 16000109, "RUBY": 16000110
 };
 
-};
 function obtenerFotoBrawler(nombre) {
   const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (mapaRetratosBrawlers[clave]) return mapaRetratosBrawlers[clave];
   const id = idsBrawlersOficiales[clave];
   const cdn = ["cdn", "brawlify", "com"].join(".");
   if (!id) return "";
   return `https://${cdn}/brawlers/borders/${id}.png`;
 }
-
-
-
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
@@ -288,17 +284,17 @@ function actualizarVistaStarr() {
     const foto = obtenerFotoBrawler(b.nombre);
 
     if (loTiene) {
-      const imgHtml = foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato">` : "";
-      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">${imgHtml}<span>${b.nombre}</span></div>`;
+      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">
+                <img src="${foto}" alt="${b.nombre}" class="album-retrato" onerror="this.style.display='none'">
+                <span>${b.nombre}</span>
+              </div>`;
     } else {
       return `<div class="album-item album-lock">🔒<br>???</div>`;
     }
   }).join("");
 }
 
-cargarRetratosOficiales();
-setTimeout(actualizarVistaStarr, 400);
-
+setTimeout(actualizarVistaStarr, 300);
 
 (async function verificarAccesoDev() {
   const params = new URLSearchParams(window.location.search);
