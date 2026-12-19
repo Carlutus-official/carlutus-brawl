@@ -1,3 +1,24 @@
+// --- CONTROL DE LÍMITE DIARIO ---
+const LIMITE_DIARIO = 3;
+
+function obtenerUsoDiario() {
+  const hoy = new Date().toLocaleDateString("es-ES");
+  const guardado = JSON.parse(localStorage.getItem("carlutusLimites") || "null");
+  if (!guardado || guardado.fecha !== hoy) {
+    const nuevo = { fecha: hoy, brawldle: 0, hol: 0 };
+    localStorage.setItem("carlutusLimites", JSON.stringify(nuevo));
+    return nuevo;
+  }
+  return guardado;
+}
+
+function sumarUsoDiario(juego) {
+  const datos = obtenerUsoDiario();
+  datos[juego] = (datos[juego] || 0) + 1;
+  localStorage.setItem("carlutusLimites", JSON.stringify(datos));
+  return datos[juego];
+}
+
 // --- CONTROL DE VOLUMEN Y SIGUIENTE CANCIÓN ---
 function cambiarVolumenMusica(val) {
   const audio = document.getElementById("reproductorBrawl");
@@ -30,15 +51,35 @@ function obtenerListaCompletaBrawlers() {
   return todos;
 }
 
-function iniciarBrawldle() {
+function iniciarBrawldle(esManual = false) {
+  const uso = obtenerUsoDiario();
+  const restantes = Math.max(0, LIMITE_DIARIO - uso.brawldle);
+  const input = document.getElementById("inputBrawldle");
+  const msg = document.getElementById("brawldleMensaje");
+
+  if (restantes <= 0 && !brawldleSecreto) {
+    msg.innerHTML = `⏳ <b>Has agotado tus ${LIMITE_DIARIO} partidas de Brawldle por hoy.</b> ¡Vuelve mañana!`;
+    if (input) input.disabled = true;
+    return;
+  }
+
+  if (esManual && brawldleSecreto) {
+    // Si pulsa "Nuevo" teniendo una partida a medias o terminada, comprobamos si le quedan partidas
+    if (restantes <= 0) {
+      msg.innerHTML = `⏳ <b>Has agotado tus ${LIMITE_DIARIO} partidas de hoy.</b> ¡Vuelve mañana!`;
+      if (input) input.disabled = true;
+      return;
+    }
+  }
+
   const lista = obtenerListaCompletaBrawlers();
   if (lista.length === 0) return;
   brawldleSecreto = lista[Math.floor(Math.random() * lista.length)];
   brawldleIntentos = 0;
   document.getElementById("brawldleFilas").innerHTML = "";
-  document.getElementById("brawldleMensaje").innerText = "Adivina el Brawler secreto (Intentos: 0)";
-  document.getElementById("inputBrawldle").value = "";
-  document.getElementById("inputBrawldle").disabled = false;
+  msg.innerText = `Adivina el Brawler secreto (Partidas hoy: ${uso.brawldle}/${LIMITE_DIARIO})`;
+  input.value = "";
+  input.disabled = false;
   document.getElementById("rachaBrawldle").innerText = brawldleRacha;
 
   const datalist = document.getElementById("listaBrawlersSugerencias");
@@ -48,6 +89,12 @@ function iniciarBrawldle() {
 }
 
 function probarIntentoBrawldle() {
+  const uso = obtenerUsoDiario();
+  if (uso.brawldle >= LIMITE_DIARIO && brawldleIntentos === 0) {
+    document.getElementById("brawldleMensaje").innerHTML = `⏳ <b>Límite diario alcanzado (${LIMITE_DIARIO}/${LIMITE_DIARIO}).</b> Vuelve mañana.`;
+    return;
+  }
+
   if (!brawldleSecreto) iniciarBrawldle();
   const input = document.getElementById("inputBrawldle");
   const escrito = input.value.trim();
@@ -58,6 +105,11 @@ function probarIntentoBrawldle() {
   if (!candidato) {
     document.getElementById("brawldleMensaje").innerText = "⚠️ Ese Brawler no está en la lista. Elige uno de las sugerencias.";
     return;
+  }
+
+  // Contar partida diaria en el primer intento válido
+  if (brawldleIntentos === 0) {
+    sumarUsoDiario("brawldle");
   }
 
   brawldleIntentos++;
@@ -80,6 +132,8 @@ function probarIntentoBrawldle() {
   `;
   document.getElementById("brawldleFilas").insertAdjacentHTML("afterbegin", fila);
 
+  const jugadasAhora = obtenerUsoDiario().brawldle;
+
   if (esNombre) {
     brawldleRacha++;
     localStorage.setItem("brawldleRacha", brawldleRacha);
@@ -88,11 +142,12 @@ function probarIntentoBrawldle() {
       darRecompensaJuego(1, bonusMonedas, "¡Brawldle acertado!");
     }
     document.getElementById("rachaBrawldle").innerText = brawldleRacha;
-    document.getElementById("brawldleMensaje").innerHTML = `🎉 <b>¡ACERTASTE!</b> Era <b>${brawldleSecreto.nombre}</b> en ${brawldleIntentos} intentos.`;
+    document.getElementById("brawldleMensaje").innerHTML = `🎉 <b>¡ACERTASTE!</b> Era <b>${brawldleSecreto.nombre}</b> en ${brawldleIntentos} intentos. (Partidas hoy: ${jugadasAhora}/${LIMITE_DIARIO})`;
     input.disabled = true;
+    brawldleSecreto = null;
     if (typeof tocarSonido === "function") tocarSonido("ganar");
   } else {
-    document.getElementById("brawldleMensaje").innerText = `Sigue probando... (Intentos: ${brawldleIntentos})`;
+    document.getElementById("brawldleMensaje").innerText = `Sigue probando... (Intentos: ${brawldleIntentos} | Partidas hoy: ${jugadasAhora}/${LIMITE_DIARIO})`;
     if (typeof tocarSonido === "function") tocarSonido("tic");
   }
 }
@@ -105,8 +160,16 @@ let holPuntos = 0;
 let holRecord = Number(localStorage.getItem("holRecord") || 0);
 
 async function cargarCuentaHigherLower() {
-  const tagInput = document.getElementById("tagHigherLower").value.trim().toUpperCase().replace("#", "");
+  const uso = obtenerUsoDiario();
   const estado = document.getElementById("holEstado");
+
+  if (uso.hol >= LIMITE_DIARIO) {
+    estado.innerHTML = `⏳ <b>Has agotado tus ${LIMITE_DIARIO} partidas de hoy en este modo.</b> ¡Vuelve mañana!`;
+    document.getElementById("holArena").style.display = "none";
+    return;
+  }
+
+  const tagInput = document.getElementById("tagHigherLower").value.trim().toUpperCase().replace("#", "");
   if (!tagInput) { estado.innerText = "⚠️ Escribe un #Tag primero."; return; }
 
   estado.innerText = "⏳ Cargando Brawlers de la cuenta...";
@@ -118,11 +181,13 @@ async function cargarCuentaHigherLower() {
       estado.innerText = "⚠️ Esa cuenta necesita tener al menos 2 Brawlers.";
       return;
     }
+
+    const jugadasAhora = sumarUsoDiario("hol");
     holBrawlers = datos.brawlers;
     holPuntos = 0;
     document.getElementById("holPuntos").innerText = "0";
     document.getElementById("holRecord").innerText = holRecord;
-    estado.innerText = `Jugando con la cuenta de ${datos.name}`;
+    estado.innerText = `Jugando con ${datos.name} (Partida ${jugadasAhora}/${LIMITE_DIARIO} de hoy)`;
     document.getElementById("holArena").style.display = "flex";
     siguienteRondaHoL(true);
   } catch (e) {
@@ -170,7 +235,8 @@ function responderHoL(eleccion) {
     if (typeof tocarSonido === "function") tocarSonido("ganar");
     setTimeout(() => siguienteRondaHoL(false), 1200);
   } else {
-    document.getElementById("holEstado").innerHTML = `💥 <b>¡FALLASTE!</b> ${holRetador.name} tenía <b>${c2} 🏆</b>. Racha final: <b>${holPuntos}</b>.`;
+    const uso = obtenerUsoDiario();
+    document.getElementById("holEstado").innerHTML = `💥 <b>¡FALLASTE!</b> ${holRetador.name} tenía <b>${c2} 🏆</b>. Racha: <b>${holPuntos}</b> (Partidas hoy: ${uso.hol}/${LIMITE_DIARIO})`;
     if (typeof tocarSonido === "function") tocarSonido("dado");
   }
 }
