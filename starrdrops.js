@@ -221,6 +221,24 @@ function reiniciarAlbumStarr() {
   guardarProgresoStarr();
 }
 
+let mapaRetratosBrawlers = {};
+
+async function cargarRetratosOficiales() {
+  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
+  try {
+    const hostApi = ["api", "brawlify", "com"].join(".");
+    const resp = await fetch(`https://${hostApi}/v1/brawlers`);
+    const data = await resp.json();
+    (data.list || []).forEach(b => {
+      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      mapaRetratosBrawlers[clave] = b.imageUrl;
+    });
+    actualizarVistaStarr();
+  } catch (e) {
+    console.log("No se pudieron cargar los retratos");
+  }
+}
+
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
   if (!mEl) return;
@@ -245,8 +263,17 @@ function actualizarVistaStarr() {
   const grid = document.getElementById("gridAlbumStarr");
   grid.innerHTML = todos.map(b => {
     const loTiene = starrEstado.desbloqueados.includes(b.nombre);
-    return `<div class="album-item ${loTiene ? 'album-ok' : 'album-lock'}" style="${loTiene ? 'border-color:' + b.color + '; color:' + b.color : ''}">${loTiene ? b.nombre : '🔒 ???'}</div>`;
+    const clave = b.nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const foto = mapaRetratosBrawlers[clave];
+
+    if (loTiene) {
+      const imgHtml = foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato">` : "";
+      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">${imgHtml}<span>${b.nombre}</span></div>`;
+    } else {
+      return `<div class="album-item album-lock">🔒<br>???</div>`;
+    }
   }).join("");
 }
 
+cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
