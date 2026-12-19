@@ -75,7 +75,7 @@ canvas { border-radius: 50%; border: 5px solid #000; box-shadow: 0 0 20px rgba(0
 .btn-conectar-ruleta:active { transform: translateY(3px); box-shadow: 0 1px 0 #196619; }
 .perfil-identidad { display: flex; align-items: center; gap: 15px; }
 .icono-jugador { width: 76px; height: 76px; border-radius: 16px; border: 3px solid #00d2ff; background: #0f1322; object-fit: cover; box-shadow: 0 4px 10px rgba(0,0,0,0.6); }
-h1, h2, h3, button, .nombre-brawler, .perfil-nombre, .trofeos-num, .modo-resultado, .calidad-badge, .brawler-mini-nom, .brawler-mini-copas {
+h1, h2, h3, button, select, input, .tab-btn, .btn-accion, .btn-dado, .btn-reset, .btn-hol-mas, .btn-hol-menos, .nombre-brawler, .perfil-nombre, .trofeos-num, .modo-resultado, .calidad-badge, .brawler-mini-nom, .brawler-mini-copas {
   font-family: 'Lilita One', 'Arial Black', sans-serif;
   letter-spacing: 0.8px;
 }
