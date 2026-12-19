@@ -19,9 +19,10 @@
 </div>
 
 <div class="nav-tabs">
-  <button class="tab-btn activo" id="tabRuleta" onclick="cambiarVista('ruleta')">🎡 Ruletas de Builds</button>
-  <button class="tab-btn" id="tabBuscador" onclick="cambiarVista('buscador')">🔍 Buscador por #Tag</button>
-  <button class="tab-btn" id="tabComparador" onclick="cambiarVista('comparador')">⚔️ Comparador 1v1</button>
+  <button class="tab-btn activo" id="tabRuleta" onclick="cambiarVista('ruleta')">🎡 Ruletas</button>
+  <button class="tab-btn" id="tabBuscador" onclick="cambiarVista('buscador')">🔍 Buscador #Tag</button>
+  <button class="tab-btn" id="tabComparador" onclick="cambiarVista('comparador')">⚔️ 1v1</button>
+  <button class="tab-btn" id="tabMinijuegos" onclick="cambiarVista('minijuegos')">🎮 Minijuegos</button>
 </div>
 
 <!-- VISTA 1: RULETAS -->
@@ -39,23 +40,25 @@
   </div>
 
   <div class="controles-top">
-    <label><input type="checkbox" id="chkNoRepetir" checked> Eliminar Brawler al salir</label>
+    <label><input type="checkbox" id="chkNoRepetir" checked> Eliminar al salir</label>
     <label><input type="checkbox" id="chkSonido" checked> Efectos</label>
-    <label>🎵 Música: 
-      <select id="selectMusica" onchange="cambiarEstiloMusica()" style="background:#0f1322; color:#fff; border:1px solid #00d2ff; border-radius:6px; padding:3px 8px; font-family:inherit;">
-        <option value="draco" selected>🐉 A Draco Tale (DragonForce)</option>
+    <label style="display:inline-flex; align-items:center; gap:5px;">🎵
+      <select id="selectMusica" onchange="cambiarEstiloMusica()" style="background:#0f1322; color:#fff; border:1px solid #00d2ff; border-radius:6px; padding:3px 6px; font-family:inherit;">
+        <option value="draco" selected>🐉 A Draco Tale</option>
         <option value="melodie">🎤 Melodie's Melody</option>
-        <option value="circo">🎪 Bizarre Circus (Season 21)</option>
-        <option value="halloween">🎃 Brawl-o-Ween Menu</option>
+        <option value="circo">🎪 Bizarre Circus</option>
+        <option value="halloween">🎃 Brawl-o-Ween</option>
         <option value="brawlidays">❄️ Brawlidays 2020</option>
-        <option value="starrnova">🌟 Starr Nova Theme</option>
-        <option value="thunder">🐸 Thunder Frogs (Season 56)</option>
-        <option value="duolingo">🦉 Brawl Stars x Duolingo</option>
-        <option value="alli">🐊 Alli - Swamp Alligator</option>
+        <option value="starrnova">🌟 Starr Nova</option>
+        <option value="thunder">🐸 Thunder Frogs</option>
+        <option value="duolingo">🦉 Brawl x Duolingo</option>
+        <option value="alli">🐊 Alli Alligator</option>
         <option value="mandy">🍭 Mandy's Candy</option>
         <option value="swamp">💘 Swamp of Love</option>
         <option value="off">🔇 Apagada</option>
       </select>
+      <button onclick="siguienteCancion()" title="Siguiente canción" style="background:#00d2ff; color:#000; border:1px solid #000; border-radius:6px; padding:2px 7px; cursor:pointer;">⏭️</button>
+      <input type="range" min="0" max="1" step="0.05" value="0.25" oninput="cambiarVolumenMusica(this.value)" title="Volumen" style="width:65px; cursor:pointer;">
     </label>
     <button class="btn-reset" onclick="reiniciarSesion()">🔄 Reiniciar</button>
   </div>
@@ -108,7 +111,7 @@
   </div>
 </div>
 
-<!-- VISTA 2: BUSCADOR #TAG -->
+  <!-- VISTA 2: BUSCADOR #TAG -->
 <div id="vistaBuscador" style="display:none;">
   <div class="buscador-caja">
     <h2>🔍 CONSULTAR PERFIL OFICIAL</h2>
@@ -181,8 +184,48 @@
         <div class="puntos-1v1" id="ptsJ2">0 pts</div>
       </div>
     </div>
-
     <div id="filasComparacion" class="filas-comp-box"></div>
+  </div>
+</div>
+
+<!-- VISTA 4: MINIJUEGOS -->
+<div id="vistaMinijuegos" style="display:none;">
+  <div class="buscador-caja" style="max-width: 650px;">
+    <h2>🧩 BRAWLDLE — ADIVINA EL BRAWLER</h2>
+    <p style="font-size:0.85rem; color:#8fa1d1;">Racha de victorias: <b id="rachaBrawldle" style="color:#68fd58;">0</b> 🔥</p>
+    <div class="input-grupo">
+      <input type="text" id="inputBrawldle" list="listaBrawlersSugerencias" placeholder="Escribe un Brawler...">
+      <datalist id="listaBrawlersSugerencias"></datalist>
+      <button class="btn-accion" style="width:auto;" onclick="probarIntentoBrawldle()">PROBAR</button>
+      <button class="btn-reset" onclick="iniciarBrawldle()">🔄 Nuevo</button>
+    </div>
+    <p id="brawldleMensaje" class="estado-texto"></p>
+    <div id="brawldleFilas"></div>
+  </div>
+
+  <div class="buscador-caja" style="max-width: 650px; margin-top: 25px;">
+    <h2>📈 ¿QUIÉN TIENE MÁS COPAS? (CON TU CUENTA)</h2>
+    <p style="font-size:0.85rem; color:#8fa1d1;">Puntos: <b id="holPuntos" style="color:#ffcc00;">0</b> | Récord: <b id="holRecord" style="color:#68fd58;">0</b></p>
+    <div class="input-grupo">
+      <input type="text" id="tagHigherLower" placeholder="Ej: #GRCCC0UPG" maxlength="15">
+      <button class="btn-accion" style="width:auto;" onclick="cargarCuentaHigherLower()">JUGAR</button>
+    </div>
+    <p id="holEstado" class="estado-texto"></p>
+
+    <div id="holArena" class="hol-arena" style="display:none;">
+      <div class="hol-card">
+        <h3 id="holNom1" style="margin:0; font-size:1.5rem; color:#ffcc00;">---</h3>
+        <div id="holCopas1" style="font-size:1.2rem; margin-top:8px;">🏆 0</div>
+      </div>
+      <div class="hol-card" style="border-color:#ffcc00;">
+        <h3 id="holNom2" style="margin:0; font-size:1.5rem; color:#00d2ff;">---</h3>
+        <div id="holCopas2" style="font-size:1.1rem; margin:8px 0;">❓</div>
+        <div id="holBotones" style="display:flex; gap:8px;">
+          <button class="btn-hol-mas" onclick="responderHoL('mas')">⬆️ MÁS</button>
+          <button class="btn-hol-menos" onclick="responderHoL('menos')">⬇️ MENOS</button>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -191,5 +234,6 @@
 <script src="app.js"></script>
 <script src="buscador.js"></script>
 <script src="comparador.js"></script>
+<script src="minijuegos.js"></script>
 </body>
 </html>
