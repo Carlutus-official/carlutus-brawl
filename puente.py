@@ -2,19 +2,27 @@ import os
 import http.server
 import urllib.request
 import urllib.error
+import urllib.parse
 
 PORT = int(os.environ.get("PORT", 8000))
 TOKEN = os.environ.get("BRAWL_TOKEN", "")
+DEV_PASS = os.environ.get("DEV_PASS", "")
 
 class BrawlHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path == "/ping":
-            self.send_response(200)
-            self.send_header("Content-Type", "text/plain")
-            self.end_headers()
-            self.wfile.write(b"OK")
-        elif self.path.startswith("/api/jugador/"):
-            tag = self.path.replace("/api/jugador/", "").strip().upper()
+        parsed = urllib.parse.urlparse(self.path)
+        if parsed.path == "/api/dev":
+            params = urllib.parse.parse_qs(parsed.query)
+            clave = params.get("pass", [""])[0]
+            if DEV_PASS and clave == DEV_PASS:
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(b"OK")
+            else:
+                self.send_response(403)
+                self.end_headers()
+        elif parsed.path.startswith("/api/jugador/"):
+            tag = parsed.path.replace("/api/jugador/", "").strip().upper()
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
             url_proxy = f"https://{proxy_host}/v1/players/%23{tag}"
 
