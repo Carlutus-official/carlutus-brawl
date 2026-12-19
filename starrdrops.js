@@ -215,10 +215,11 @@ function canjearBrawlerCreditos() {
 
 function reiniciarAlbumStarr() {
   if (!confirm("¿Seguro que quieres reiniciar tu álbum y volver a 0?")) return;
-  starrEstado = { drops: 2, monedas: 100, creditos: 30, desbloqueados: [] };
-  document.getElementById("starrRecompensa").innerText = "Progreso reiniciado (2 Starr Drops de inicio).";
+  starrEstado = { drops: 0, monedas: 0, creditos: 0, desbloqueados: [] };
+  document.getElementById("starrRecompensa").innerText = "Álbum reiniciado a 0. ¡Juega minijuegos para ganar Starr Drops!";
   guardarProgresoStarr();
 }
+
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
