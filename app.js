@@ -224,6 +224,39 @@ function reiniciarSesion() {
     actualizarRuletaBrawlers(); document.getElementById("btnBrawler").disabled = brawlersActuales.length === 0;
   } else {
     brawlersActuales = new Array(); document.getElementById("tituloBrawler").innerText = "2. BRAWLERS (---)";
-    dibujarRuleta("ruletaBrawler", new Array(), () => "", () => ""); document.getElementById("btnBrawler").disabled = true;
+   function dibujarRuleta(canvasId, items, getTexto, getColor, usarDegradadoUltra = false) {
+  const canvas = document.getElementById(canvasId), ctx = canvas.getContext("2d"), radio = canvas.width / 2;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (items.length === 0) {
+    ctx.fillStyle = "#222b4a";
+    ctx.beginPath(); ctx.arc(radio, radio, radio, 0, 2 * Math.PI); ctx.fill();
+    return;
+  }
+
+  // Diseño limpio y centrado cuando solo queda 1 elemento en la ruleta
+  if (items.length === 1) {
+    const item = items.at(0);
+    ctx.beginPath();
+    ctx.arc(radio, radio, radio, 0, 2 * Math.PI);
+    ctx.fillStyle = (item.esUltra || usarDegradadoUltra) ? crearDegradadoUltra(ctx, radio) : getColor(item, 0);
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(radio, radio);
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#000";
+    ctx.font = "22px 'Lilita One', 'Arial Black', sans-serif";
+    ctx.fillText(getTexto(item), 0, 8);
+    ctx.restore();
+    return;
+  }
+
+  const arco = (2 * Math.PI) / items.length, fontSize = items.length > 25 ? 8.5 : (items.length > 12 ? 11 : 13.5);
+  for (let i = 0; i < items.length; i++) {
+    ctx.beginPath(); ctx.moveTo(radio, radio); ctx.arc(radio, radio, radio, i * arco, (i + 1) * arco);
+    ctx.fillStyle = (items.at(i).esUltra || (usarDegradadoUltra && i % 2 === 0)) ? crearDegradadoUltra(ctx, radio) : getColor(items.at(i), i);
+    ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = "#111"; ctx.stroke();
+    ctx.save(); ctx.translate(radio, radio); ctx.rotate(i * arco + arco / 2); ctx.textAlign = "right"; ctx.fillStyle = "#000";
+    ctx.font = fontSize + "px 'Lilita One', 'Arial Black', sans-serif"; ctx.fillText(getTexto(items.at(i)), radio - 12, fontSize / 3); ctx.restore();
   }
 }
