@@ -252,13 +252,44 @@ const idsBrawlersOficiales = {
   "NORI": 16000111, "THUNDERFROGS": 16000112, "BOLT": 16000113
 };
 
+const aliasEspanolIngles = {
+  "SEORP": "MRP",
+  "SENORP": "MRP",
+  "GENIO": "GENE",
+  "LARRYYLAWRIE": "LARRYLAWRIE"
+};
+
+async function cargarRetratosOficiales() {
+  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
+  try {
+    const resp = await fetch("/api/retratos");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const cdn = ["cdn", "brawlify", "com"].join(".");
+    (data.list || []).forEach(b => {
+      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      mapaRetratosBrawlers[clave] = `https://${cdn}/brawlers/borders/${b.id}.png`;
+    });
+    actualizarVistaStarr();
+  } catch (e) {}
+}
+
 function obtenerFotoBrawler(nombre) {
-  const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
+
+  // 1. Primero busca por su nombre real exacto en la lista oficial
+  if (mapaRetratosBrawlers[clave]) return mapaRetratosBrawlers[clave];
+
+  // 2. Respaldo por ID si aún está cargando la lista
   const id = idsBrawlersOficiales[clave];
   const cdn = ["cdn", "brawlify", "com"].join(".");
   if (!id) return "";
   return `https://${cdn}/brawlers/borders/${id}.png`;
 }
+
+cargarRetratosOficiales();
+
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
