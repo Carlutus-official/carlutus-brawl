@@ -8,7 +8,6 @@ let starrEstado = JSON.parse(localStorage.getItem("carlutusStarr") || "null") ||
 let toquesActuales = 0;
 let rarezaIdx = 0;
 let starrAbierto = false;
-let mapaRetratosBrawlers = {};
 
 const rarezasStarr = [
   { nombre: "ESPECIAL", color: "#68fd58", probSubir: 0.55 },
@@ -152,11 +151,8 @@ function abrirStarrDropFinal(nivelRareza) {
 
   if (brawlerGanado) {
     starrEstado.desbloqueados.push(brawlerGanado.nombre);
-const fotoGanada = obtenerFotoBrawler(brawlerGanado.nombre);
-iconoFull.innerHTML = fotoGanada
-  ? `<img src="${fotoGanada}" style="width:110px; height:110px; border-radius:16px; border:4px solid #000; box-shadow:0 6px 15px rgba(0,0,0,0.8);">`
-  : "🌟";
-
+    const fotoGanada = obtenerFotoBrawler(brawlerGanado.nombre);
+    iconoFull.innerHTML = fotoGanada ? `<img src="${fotoGanada}" style="width:110px;height:110px;border-radius:16px;border:4px solid #000;">` : "🌟";
     textoFull.innerHTML = `¡NUEVO BRAWLER!<br><span style="color:${brawlerGanado.color}; font-size:2.6rem;">${brawlerGanado.nombre}</span><br><span style="font-size:1.1rem; color:#ccc;">(${brawlerGanado.calidad})</span>`;
     document.getElementById("starrRecompensa").innerHTML = `🎉 Desbloqueaste a <b style="color:${brawlerGanado.color};">${brawlerGanado.nombre}</b>`;
   } else {
@@ -179,7 +175,7 @@ iconoFull.innerHTML = fotoGanada
 
 function comprarStarrNormal() {
   if (starrEstado.monedas < 200) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 200 Monedas. ¡Juega Brawldle o ¿Quién tiene más copas? para ganar!";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 200 Monedas.";
     return;
   }
   starrEstado.monedas -= 200;
@@ -189,7 +185,7 @@ function comprarStarrNormal() {
 
 function comprarLegendario() {
   if (starrEstado.monedas < 1000) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 1000 Monedas para un Starr Drop Legendario.";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 1000 Monedas.";
     return;
   }
   starrEstado.monedas -= 1000;
@@ -199,15 +195,12 @@ function comprarLegendario() {
 
 function canjearBrawlerCreditos() {
   if (starrEstado.creditos < 250) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 250 Tickets para desbloquear un Brawler.";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 250 Tickets.";
     return;
   }
   const todos = obtenerTodosLosBrawlersStarr();
   const faltan = todos.filter(b => !starrEstado.desbloqueados.includes(b.nombre));
-  if (faltan.length === 0) {
-    document.getElementById("starrRecompensa").innerText = "🏆 ¡Ya tienes TODOS los Brawlers del álbum!";
-    return;
-  }
+  if (faltan.length === 0) return;
   starrEstado.creditos -= 250;
   const nuevo = faltan[Math.floor(Math.random() * faltan.length)];
   starrEstado.desbloqueados.push(nuevo.nombre);
@@ -219,17 +212,11 @@ function canjearBrawlerCreditos() {
 function reiniciarAlbumStarr() {
   if (!confirm("¿Seguro que quieres reiniciar tu álbum y volver a 0?")) return;
   starrEstado = { drops: 0, monedas: 0, creditos: 0, desbloqueados: [] };
-  document.getElementById("starrRecompensa").innerText = "Álbum reiniciado a 0. ¡Juega minijuegos para ganar Starr Drops!";
+  document.getElementById("starrRecompensa").innerText = "Álbum reiniciado a 0.";
   guardarProgresoStarr();
 }
 
-const aliasEspanolIngles = {
-  "SEORP": "MRP",
-  "SENORP": "MRP",
-  "GENIO": "GENE",
-  "LARRYYLAWRIE": "LARRYLAWRIE"
-};
-
+const aliasEspanolIngles = { "SEORP": "MRP", "SENORP": "MRP", "GENIO": "GENE", "LARRYYLAWRIE": "LARRYLAWRIE" };
 const idsBrawlersExactos = {
   "SHELLY": 16000000, "COLT": 16000001, "BULL": 16000002, "BROCK": 16000003, "RICO": 16000004,
   "SPIKE": 16000005, "BARLEY": 16000006, "JESSIE": 16000007, "NITA": 16000008, "DYNAMIKE": 16000009,
@@ -254,10 +241,6 @@ const idsBrawlersExactos = {
   "NAJIA": 16000103
 };
 
-function cargarRetratosOficiales() {
-  actualizarVistaStarr();
-}
-
 function obtenerFotoBrawler(nombre) {
   let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
@@ -265,30 +248,6 @@ function obtenerFotoBrawler(nombre) {
   if (!id) return "";
   const cdn = ["cdn", "brawlify", "com"].join(".");
   return `https://${cdn}/brawlers/borders/${id}.png`;
-}
-
-
-async function cargarRetratosOficiales() {
-  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
-  try {
-    const apiHost = ["api", "brawlify", "com"].join(".");
-    const resp = await fetch(`https://${apiHost}/v1/brawlers`);
-    if (!resp.ok) return;
-    const data = await resp.json();
-    (data.list || []).forEach(b => {
-      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      if (b.imageUrl) {
-        mapaRetratosBrawlers[clave] = b.imageUrl;
-      }
-    });
-    actualizarVistaStarr();
-  } catch (e) {}
-}
-
-function obtenerFotoBrawler(nombre) {
-  let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
-  return mapaRetratosBrawlers[clave] || "";
 }
 
 function actualizarVistaStarr() {
@@ -316,24 +275,23 @@ function actualizarVistaStarr() {
   grid.innerHTML = todos.map(b => {
     const loTiene = starrEstado.desbloqueados.includes(b.nombre);
     const foto = obtenerFotoBrawler(b.nombre);
-
     if (loTiene) {
-      const imgHtml = foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato" onerror="this.style.display='none'">` : "";
-      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">${imgHtml}<span>${b.nombre}</span></div>`;
+      return `<div class="album-item album-ok" style="border-color:${b.color}; color:${b.color};">
+                ${foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato" onerror="this.style.display='none'">` : ""}
+                <span>${b.nombre}</span>
+              </div>`;
     } else {
       return `<div class="album-item album-lock">🔒<br>???</div>`;
     }
   }).join("");
 }
 
-cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
 
 (async function verificarAccesoDev() {
   const params = new URLSearchParams(window.location.search);
   const clave = params.get("dev");
   if (!clave) return;
-
   try {
     const resp = await fetch(`/api/dev?pass=${encodeURIComponent(clave)}`);
     if (resp.ok) {
