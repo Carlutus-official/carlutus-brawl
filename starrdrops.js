@@ -1,9 +1,10 @@
 let starrEstado = JSON.parse(localStorage.getItem("carlutusStarr") || "null") || {
   drops: 2,
-  monedas: 100,
-  creditos: 30,
+  monedas: 0,
+  creditos: 0,
   desbloqueados: []
 };
+
 
 let toquesActuales = 0;
 let rarezaIdx = 0;
