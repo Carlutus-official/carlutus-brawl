@@ -216,7 +216,14 @@ function reiniciarAlbumStarr() {
   guardarProgresoStarr();
 }
 
-const aliasEspanolIngles = { "SEORP": "MRP", "SENORP": "MRP", "GENIO": "GENE", "LARRYYLAWRIE": "LARRYLAWRIE" };
+const aliasEspanolIngles = {
+  "SEORP": "MRP",
+  "SENORP": "MRP",
+  "GENIO": "GENE",
+  "LARRYYLAWRIE": "LARRYLAWRIE",
+  "THUNDERFROGS": "THUNDERFROGS"
+};
+
 const idsBrawlersExactos = {
   "SHELLY": 16000000, "COLT": 16000001, "BULL": 16000002, "BROCK": 16000003, "RICO": 16000004,
   "SPIKE": 16000005, "BARLEY": 16000006, "JESSIE": 16000007, "NITA": 16000008, "DYNAMIKE": 16000009,
@@ -240,6 +247,30 @@ const idsBrawlersExactos = {
   "ZIGGY": 16000098, "GIGI": 16000099, "PIERCE": 16000100, "GLOWBERT": 16000101, "SIRIUS": 16000102,
   "NAJIA": 16000103
 };
+
+async function sincronizarIdsOficialesSupercell() {
+  try {
+    const resp = await fetch("/api/brawlers");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    (data.items || []).forEach(b => {
+      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      idsBrawlersExactos[clave] = b.id;
+    });
+    actualizarVistaStarr();
+  } catch (e) {}
+}
+
+sincronizarIdsOficialesSupercell();
+
+function obtenerFotoBrawler(nombre) {
+  let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
+  const id = idsBrawlersExactos[clave];
+  if (!id) return "";
+  const cdn = ["cdn", "brawlify", "com"].join(".");
+  return `https://${cdn}/brawlers/borders/${id}.png`;
+}
 
 function obtenerFotoBrawler(nombre) {
   let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
