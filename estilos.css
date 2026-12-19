@@ -242,4 +242,5 @@ h1, h2, h3, button, select, input, .tab-btn, .btn-accion, .btn-dado, .btn-reset,
 .album-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; min-height: 76px; }
 .album-retrato { width: 48px; height: 48px; object-fit: contain; border-radius: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); }
 
-
+.album-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 8px 4px; min-height: 82px; }
+.album-retrato { width: 54px; height: 54px; object-fit: cover; border-radius: 10px; border: 2.5px solid #000; box-shadow: 0 3px 6px rgba(0,0,0,0.8); }
