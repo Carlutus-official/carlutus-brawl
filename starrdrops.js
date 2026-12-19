@@ -226,17 +226,18 @@ function reiniciarAlbumStarr() {
 async function cargarRetratosOficiales() {
   if (Object.keys(mapaRetratosBrawlers).length > 0) return;
   try {
-    const hostApi = ["api", "brawlify", "com"].join(".");
-    const resp = await fetch(`https://${hostApi}/v1/brawlers`);
+    const resp = await fetch("/api/retratos");
+    if (!resp.ok) return;
     const data = await resp.json();
+    const cdnHost = ["cdn", "brawlify", "com"].join(".");
     (data.list || []).forEach(b => {
       const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      // b.imageUrl es exactamente el retrato cuadrado con fondo de color como el de tu foto
-      mapaRetratosBrawlers[clave] = b.imageUrl;
+      mapaRetratosBrawlers[clave] = b.imageUrl || `https://${cdnHost}/brawlers/borderless/${b.id}.png`;
     });
     actualizarVistaStarr();
   } catch (e) {}
 }
+
 
 function obtenerFotoBrawler(nombre) {
   const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
