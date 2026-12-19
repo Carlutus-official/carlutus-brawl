@@ -106,3 +106,15 @@ h1, h2, h3, button, select, input, .tab-btn, .btn-accion, .btn-dado, .btn-reset,
 .hol-card { background: #161d33; border: 3px solid #00d2ff; border-radius: 16px; padding: 20px; width: 230px; display: flex; flex-direction: column; justify-content: center; align-items: center; }
 .btn-hol-mas { background: #68fd58; color: #000; border: 2px solid #000; border-radius: 10px; padding: 8px 14px; font-family: inherit; cursor: pointer; font-weight: bold; }
 .btn-hol-menos { background: #ff5e72; color: #fff; border: 2px solid #000; border-radius: 10px; padding: 8px 14px; font-family: inherit; cursor: pointer; font-weight: bold; }
+.starr-recursos { display: flex; justify-content: center; gap: 15px; margin: 12px 0; font-size: 1.1rem; }
+.rec-pill { background: #0f1322; border: 2px solid #00d2ff; padding: 6px 14px; border-radius: 20px; }
+.btn-starr-big { background: #ffcc00; color: #000; border: 4px solid #000; border-radius: 20px; padding: 18px 28px; font-size: 1.3rem; cursor: pointer; box-shadow: 0 6px 0 #000; transition: transform 0.08s, background 0.2s; margin: 10px 0; }
+.btn-starr-big:active { transform: translateY(4px) scale(0.97); box-shadow: 0 2px 0 #000; }
+.starr-tienda { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.btn-tienda { background: #2b365e; color: #fff; border: 2px solid #000; border-radius: 10px; padding: 8px 14px; font-size: 0.85rem; cursor: pointer; }
+.btn-tienda:hover { background: #3b4a7a; }
+
+.album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); gap: 6px; margin-top: 12px; max-height: 260px; overflow-y: auto; padding: 6px; background: #0f1322; border-radius: 12px; border: 2px solid #2b365e; }
+.album-item { padding: 6px 4px; border-radius: 8px; font-size: 0.78rem; border: 2px solid #2b365e; text-align: center; }
+.album-ok { background: #1a2340; font-weight: bold; }
+.album-lock { background: #121626; color: #555; }
