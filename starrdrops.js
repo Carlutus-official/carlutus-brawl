@@ -152,7 +152,11 @@ function abrirStarrDropFinal(nivelRareza) {
 
   if (brawlerGanado) {
     starrEstado.desbloqueados.push(brawlerGanado.nombre);
-    iconoFull.innerText = "🌟";
+const fotoGanada = obtenerFotoBrawler(brawlerGanado.nombre);
+iconoFull.innerHTML = fotoGanada
+  ? `<img src="${fotoGanada}" style="width:110px; height:110px; border-radius:16px; border:4px solid #000; box-shadow:0 6px 15px rgba(0,0,0,0.8);">`
+  : "🌟";
+
     textoFull.innerHTML = `¡NUEVO BRAWLER!<br><span style="color:${brawlerGanado.color}; font-size:2.6rem;">${brawlerGanado.nombre}</span><br><span style="font-size:1.1rem; color:#ccc;">(${brawlerGanado.calidad})</span>`;
     document.getElementById("starrRecompensa").innerHTML = `🎉 Desbloqueaste a <b style="color:${brawlerGanado.color};">${brawlerGanado.nombre}</b>`;
   } else {
@@ -227,10 +231,16 @@ async function cargarRetratosOficiales() {
     const data = await resp.json();
     (data.list || []).forEach(b => {
       const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      mapaRetratosBrawlers[clave] = b.imageUrl2 || b.imageUrl;
+      // b.imageUrl es exactamente el retrato cuadrado con fondo de color como el de tu foto
+      mapaRetratosBrawlers[clave] = b.imageUrl;
     });
     actualizarVistaStarr();
   } catch (e) {}
+}
+
+function obtenerFotoBrawler(nombre) {
+  const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  return mapaRetratosBrawlers[clave] || "";
 }
 
 function actualizarVistaStarr() {
@@ -257,8 +267,7 @@ function actualizarVistaStarr() {
   const grid = document.getElementById("gridAlbumStarr");
   grid.innerHTML = todos.map(b => {
     const loTiene = starrEstado.desbloqueados.includes(b.nombre);
-    const clave = b.nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    const foto = mapaRetratosBrawlers[clave];
+    const foto = obtenerFotoBrawler(b.nombre);
 
     if (loTiene) {
       const imgHtml = foto ? `<img src="${foto}" alt="${b.nombre}" class="album-retrato">` : "";
@@ -270,7 +279,8 @@ function actualizarVistaStarr() {
 }
 
 cargarRetratosOficiales();
-setTimeout(actualizarVistaStarr, 300);
+setTimeout(actualizarVistaStarr, 400);
+
 
 (async function verificarAccesoDev() {
   const params = new URLSearchParams(window.location.search);
