@@ -190,28 +190,91 @@
 </div>
 
 <!-- VISTA 4: MINIJUEGOS -->
-    <!-- STARR DROPS + ÁLBUM DE COLECCIÓN -->
+<div id="vistaMinijuegos" style="display:none;">
+  <div class="buscador-caja" style="max-width: 650px;">
+    <h2>🧩 BRAWLDLE — ADIVINA EL BRAWLER</h2>
+    <p style="font-size:0.85rem; color:#8fa1d1;">Racha de victorias: <b id="rachaBrawldle" style="color:#68fd58;">0</b> 🔥</p>
+    <div class="input-grupo">
+      <input type="text" id="inputBrawldle" list="listaBrawlersSugerencias" placeholder="Escribe un Brawler...">
+      <datalist id="listaBrawlersSugerencias"></datalist>
+      <button class="btn-accion" style="width:auto;" onclick="probarIntentoBrawldle()">PROBAR</button>
+      <button class="btn-reset" onclick="iniciarBrawldle()">🔄 Nuevo</button>
+    </div>
+    <p id="brawldleMensaje" class="estado-texto"></p>
+    <div id="brawldleFilas"></div>
+  </div>
+
+  <div class="buscador-caja" style="max-width: 650px; margin-top: 25px;">
+    <h2>📈 ¿QUIÉN TIENE MÁS COPAS? (CON TU CUENTA)</h2>
+    <p style="font-size:0.85rem; color:#8fa1d1;">Puntos: <b id="holPuntos" style="color:#ffcc00;">0</b> | Récord: <b id="holRecord" style="color:#68fd58;">0</b></p>
+    <div class="input-grupo">
+      <input type="text" id="tagHigherLower" placeholder="Ej: #GRCCC0UPG" maxlength="15">
+      <button class="btn-accion" style="width:auto;" onclick="cargarCuentaHigherLower()">JUGAR</button>
+    </div>
+    <p id="holEstado" class="estado-texto"></p>
+
+    <div id="holArena" class="hol-arena" style="display:none;">
+      <div class="hol-card">
+        <h3 id="holNom1" style="margin:0; font-size:1.5rem; color:#ffcc00;">---</h3>
+        <div id="holCopas1" style="font-size:1.2rem; margin-top:8px;">🏆 0</div>
+      </div>
+      <div class="hol-card" style="border-color:#ffcc00;">
+        <h3 id="holNom2" style="margin:0; font-size:1.5rem; color:#00d2ff;">---</h3>
+        <div id="holCopas2" style="font-size:1.1rem; margin:8px 0;">❓</div>
+        <div id="holBotones" style="display:flex; gap:8px;">
+          <button class="btn-hol-mas" onclick="responderHoL('mas')">⬆️ MÁS</button>
+          <button class="btn-hol-menos" onclick="responderHoL('menos')">⬇️ MENOS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STARR DROPS + ÁLBUM DE COLECCIÓN -->
   <div class="buscador-caja" style="max-width: 650px; margin-top: 25px;">
     <h2>🎁 STARR DROPS & ÁLBUM DE COLECCIÓN</h2>
     <div class="starr-recursos">
-      <div class="rec-pill">🪙 <b id="starrMonedas">250</b></div>
-      <div class="rec-pill">🔵 <b id="starrCreditos">100</b></div>
-      <div class="rec-pill" style="border-color:#d850ff;">📖 <b id="starrContadorAlbum">0 / 100</b></div>
+      <div class="rec-pill" style="border-color:#ffcc00;">🎁 <b id="starrDropsDisponibles">2</b></div>
+      <div class="rec-pill">🪙 <b id="starrMonedas">150</b></div>
+      <div class="rec-pill">🔵 <b id="starrCreditos">50</b></div>
+      <div class="rec-pill" style="border-color:#d850ff;">📖 <b id="starrContadorAlbum">0 / 110</b></div>
     </div>
 
-    <button id="btnStarrDrop" class="btn-starr-big" onclick="tocarStarrDrop()">
-      🎁 ABRIR STARR DROP<br><span style="font-size:0.85rem;">¡Gratis! (Toca 4 veces)</span>
+    <button id="btnStarrDrop" class="btn-starr-big" onclick="intentarAbrirStarrDrop()">
+      🎁 ABRIR STARR DROP (2)<br><span style="font-size:0.85rem;">¡Listo para abrir a pantalla completa!</span>
     </button>
-    <p id="starrRecompensa" class="estado-texto" style="min-height:24px;">Toca el Starr Drop para empezar</p>
+    <p id="starrRecompensa" class="estado-texto" style="min-height:24px;">Gana más Starr Drops jugando Brawldle o ¿Quién tiene más copas?</p>
 
     <div class="starr-tienda">
+      <button class="btn-tienda" onclick="comprarStarrNormal()">🎁 Starr Normal (150 🪙)</button>
       <button class="btn-tienda" onclick="comprarLegendario()">🌟 Starr Legendario (500 🪙)</button>
       <button class="btn-tienda" onclick="canjearBrawlerCreditos()">🔓 Brawler Nuevo (300 🔵)</button>
-      <button class="btn-reset" onclick="reiniciarAlbumStarr()">🗑️ Reiniciar Álbum</button>
+      <button class="btn-reset" onclick="reiniciarAlbumStarr()">🗑️ Reiniciar</button>
     </div>
 
     <h3 style="color:#ffcc00; margin-top:18px; font-size:1.1rem;">📖 TU ÁLBUM DE BRAWLERS</h3>
     <div id="gridAlbumStarr" class="album-grid"></div>
+  </div>
+</div>
+
+<!-- PANTALLA COMPLETA DE APERTURA DE STARR DROP -->
+<div id="pantallaStarr" class="overlay-starr" style="display:none;" onclick="clicPantallaStarr()">
+  <div class="rayos-starr" id="rayosStarr"></div>
+  <div class="starr-stage">
+    <div id="tituloRarezaStarr" class="rareza-full-txt">ESPECIAL</div>
+    <div id="estrellaGigante" class="estrella-animada">
+      <svg viewBox="0 0 200 200" width="210" height="210">
+        <polygon id="polyEstrella" points="100,10 128,68 192,76 145,120 157,184 100,153 43,184 55,120 8,76 72,68" fill="#68fd58" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+        <circle cx="80" cy="95" r="9" fill="#000"/>
+        <circle cx="120" cy="95" r="9" fill="#000"/>
+        <path d="M 85 118 Q 100 132 115 118" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div id="cajaPremioFull" class="premio-full-box" style="display:none;">
+      <div id="iconoPremioFull" style="font-size:4.5rem;">🎉</div>
+      <div id="textoPremioFull" class="texto-premio-full">¡RECOMPENSA!</div>
+      <button class="btn-genial-starr" onclick="event.stopPropagation(); cerrarPantallaStarr()">¡GENIAL!</button>
+    </div>
+    <div id="instruccionToques" class="toques-full-txt">👆 ¡TOCA LA PANTALLA! (1 / 4)</div>
   </div>
 </div>
 
