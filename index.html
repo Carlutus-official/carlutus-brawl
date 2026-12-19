@@ -21,6 +21,7 @@
 <div class="nav-tabs">
   <button class="tab-btn activo" id="tabRuleta" onclick="cambiarVista('ruleta')">🎡 Ruletas de Builds</button>
   <button class="tab-btn" id="tabBuscador" onclick="cambiarVista('buscador')">🔍 Buscador por #Tag</button>
+  <button class="tab-btn" id="tabComparador" onclick="cambiarVista('comparador')">⚔️ Comparador 1v1</button>
 </div>
 
 <!-- VISTA 1: RULETAS -->
@@ -150,9 +151,42 @@
   </div>
 </div>
 
+<!-- VISTA 3: COMPARADOR 1v1 -->
+<div id="vistaComparador" style="display:none;">
+  <div class="buscador-caja" style="max-width: 680px;">
+    <h2>⚔️ DUELO DE ESTADÍSTICAS 1v1</h2>
+    <div class="comparador-inputs">
+      <input type="text" id="tagJugador1" placeholder="Jugador 1 (#Tag)" maxlength="15">
+      <span class="vs-badge">VS</span>
+      <input type="text" id="tagJugador2" placeholder="Jugador 2 (#Tag)" maxlength="15">
+    </div>
+    <button class="btn-accion" style="margin-top:15px;" onclick="compararJugadores()">⚔️ COMPARAR PERFILES</button>
+    <p id="estadoComparador" class="estado-texto"></p>
+  </div>
+
+  <div id="resultadoComparador" style="display:none; max-width: 720px; margin: 20px auto;">
+    <div class="marcador-1v1">
+      <div class="jugador-col">
+        <img id="imgJ1" src="" class="icono-jugador">
+        <h3 id="nomJ1" style="margin:6px 0; font-size:1.4rem;">Jugador 1</h3>
+        <div class="puntos-1v1" id="ptsJ1">0 pts</div>
+      </div>
+      <div class="ganador-centro" id="textoGanador1v1">EMPATE</div>
+      <div class="jugador-col">
+        <img id="imgJ2" src="" class="icono-jugador">
+        <h3 id="nomJ2" style="margin:6px 0; font-size:1.4rem;">Jugador 2</h3>
+        <div class="puntos-1v1" id="ptsJ2">0 pts</div>
+      </div>
+    </div>
+
+    <div id="filasComparacion" class="filas-comp-box"></div>
+  </div>
+</div>
+
 <audio id="reproductorBrawl" loop></audio>
 <script src="brawlers.js"></script>
 <script src="app.js"></script>
 <script src="buscador.js"></script>
+<script src="comparador.js"></script>
 </body>
 </html>
