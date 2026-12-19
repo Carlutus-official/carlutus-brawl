@@ -1,16 +1,30 @@
 let ultimoJugadorCargado = null;
 
 function cambiarVista(vista) {
-  document.getElementById("vistaRuleta").style.display = vista === "ruleta" ? "block" : "none";
-  document.getElementById("vistaBuscador").style.display = vista === "buscador" ? "block" : "none";
-  document.getElementById("vistaComparador").style.display = vista === "comparador" ? "block" : "none";
-  document.getElementById("vistaMinijuegos").style.display = vista === "minijuegos" ? "block" : "none";
-  document.getElementById("tabRuleta").classList.toggle("activo", vista === "ruleta");
-  document.getElementById("tabBuscador").classList.toggle("activo", vista === "buscador");
-  document.getElementById("tabComparador").classList.toggle("activo", vista === "comparador");
-  document.getElementById("tabMinijuegos").classList.toggle("activo", vista === "minijuegos");
-  if (vista === "minijuegos" && typeof iniciarBrawldle === "function" && !brawldleSecreto) iniciarBrawldle();
+  const secciones = ["vistaRuleta", "vistaBuscador", "vistaComparador", "vistaMinijuegos"];
+  const botones = ["tabRuleta", "tabBuscador", "tabComparador", "tabMinijuegos"];
+  const mapa = {
+    ruleta: "vistaRuleta",
+    buscador: "vistaBuscador",
+    comparador: "vistaComparador",
+    minijuegos: "vistaMinijuegos"
+  };
+
+  secciones.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (id === mapa[vista]) ? "block" : "none";
+  });
+
+  botones.forEach((id, idx) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.classList.toggle("activo", secciones[idx] === mapa[vista]);
+  });
+
+  if (vista === "minijuegos" && typeof iniciarBrawldle === "function" && typeof brawldleSecreto !== "undefined" && !brawldleSecreto) {
+    iniciarBrawldle();
+  }
 }
+
 
 
 document.getElementById("inputTag").addEventListener("keypress", (e) => {
