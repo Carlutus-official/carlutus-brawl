@@ -223,3 +223,20 @@ h1, h2, h3, button, select, input, .tab-btn, .btn-accion, .btn-dado, .btn-reset,
   cursor: pointer;
   box-shadow: 0 5px 0 #196619;
 }
+@media (max-width: 650px) {
+  body { padding: 12px 10px; }
+  .header-yt h1 { font-size: 1.7rem; }
+  .nav-tabs { gap: 6px; }
+  .tab-btn { padding: 8px 10px; font-size: 0.85rem; }
+  .controles-top { flex-direction: column; gap: 10px; padding: 12px; }
+  .ruleta-box, canvas { width: 260px !important; height: 260px !important; }
+  .tarjeta, .buscador-caja, .perfil-card, .dado-box { width: 100%; box-sizing: border-box; padding: 14px; }
+  .grid-build, .stats-grid { grid-template-columns: 1fr; }
+  .stat-item[style*="span 2"], .dato.full { grid-column: span 1 !important; }
+  .comparador-inputs input { width: 100%; }
+  .fila-stat { padding: 10px 8px; font-size: 0.9rem; }
+  .hol-card { width: 100%; }
+  .rareza-full-txt { font-size: 2.3rem; }
+  .premio-full-box { padding: 25px 20px; width: 85%; }
+}
+
