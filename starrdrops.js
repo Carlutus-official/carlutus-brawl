@@ -5,10 +5,10 @@ let starrEstado = JSON.parse(localStorage.getItem("carlutusStarr") || "null") ||
   desbloqueados: []
 };
 
-
 let toquesActuales = 0;
 let rarezaIdx = 0;
 let starrAbierto = false;
+let mapaRetratosBrawlers = {};
 
 const rarezasStarr = [
   { nombre: "ESPECIAL", color: "#68fd58", probSubir: 0.55 },
@@ -137,7 +137,6 @@ function elegirBrawlerPorReglas(nivelRareza) {
   }
 
   if (!calidadObjetivo) return null;
-
   const candidatos = faltan.filter(b => b.calidad === calidadObjetivo);
   if (candidatos.length === 0) return null;
   return candidatos[Math.floor(Math.random() * candidatos.length)];
@@ -170,7 +169,6 @@ function abrirStarrDropFinal(nivelRareza) {
       document.getElementById("starrRecompensa").innerHTML = `🎟️ Ganaste <b>+${rec.creditos} Tickets</b>`;
     }
   }
-
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   guardarProgresoStarr();
 }
@@ -220,26 +218,6 @@ function reiniciarAlbumStarr() {
   document.getElementById("starrRecompensa").innerText = "Álbum reiniciado a 0. ¡Juega minijuegos para ganar Starr Drops!";
   guardarProgresoStarr();
 }
-
-let mapaRetratosBrawlers = {};
-
-async function cargarRetratosOficiales() {
-  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
-  try {
-    const hostApi = ["api", "brawlify", "com"].join(".");
-    const resp = await fetch(`https://${hostApi}/v1/brawlers`);
-    const data = await resp.json();
-    (data.list || []).forEach(b => {
-      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      mapaRetratosBrawlers[clave] = b.imageUrl;
-    });
-    actualizarVistaStarr();
-  } catch (e) {
-    console.log("No se pudieron cargar los retratos");
-  }
-}
-
-let mapaRetratosBrawlers = {};
 
 async function cargarRetratosOficiales() {
   if (Object.keys(mapaRetratosBrawlers).length > 0) return;
@@ -294,7 +272,6 @@ function actualizarVistaStarr() {
 cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
 
-// --- MODO DESARROLLADOR PRIVADO ---
 (async function verificarAccesoDev() {
   const params = new URLSearchParams(window.location.search);
   const clave = params.get("dev");
