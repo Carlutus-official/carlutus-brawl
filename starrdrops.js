@@ -124,22 +124,23 @@ function abrirStarrDropFinal(nivelRareza) {
     iconoFull.innerText = "🌟";
     textoFull.innerHTML = `¡NUEVO BRAWLER!<br><span style="color:${nuevo.color}; font-size:2.6rem;">${nuevo.nombre}</span><br><span style="font-size:1.1rem; color:#ccc;">(${nuevo.calidad})</span>`;
     document.getElementById("starrRecompensa").innerHTML = `🎉 Desbloqueaste a <b style="color:${nuevo.color};">${nuevo.nombre}</b>`;
-  } else {
+   } else {
     const mult = nivelRareza + 1;
     if (Math.random() < 0.6) {
-      const ganadas = (50 + Math.floor(Math.random() * 60)) * mult;
+      const ganadas = (25 + Math.floor(Math.random() * 26)) * mult;
       starrEstado.monedas += ganadas;
       iconoFull.innerText = "🪙";
       textoFull.innerHTML = `+${ganadas}<br><span style="color:#ffcc00;">MONEDAS</span>`;
       document.getElementById("starrRecompensa").innerHTML = `🪙 Ganaste <b>+${ganadas} Monedas</b>`;
     } else {
-      const creds = (30 + Math.floor(Math.random() * 40)) * mult;
+      const creds = (15 + Math.floor(Math.random() * 16)) * mult;
       starrEstado.creditos += creds;
       iconoFull.innerText = "🔵";
       textoFull.innerHTML = `+${creds}<br><span style="color:#00d2ff;">CRÉDITOS</span>`;
       document.getElementById("starrRecompensa").innerHTML = `🔵 Ganaste <b>+${creds} Créditos</b>`;
     }
   }
+
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   guardarProgresoStarr();
 }
