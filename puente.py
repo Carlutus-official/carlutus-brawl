@@ -21,6 +21,19 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             else:
                 self.send_response(403)
                 self.end_headers()
+        elif parsed.path == "/api/retratos":
+            host_brawlify = ".".join(["api", "brawlify", "com"])
+            try:
+                req = urllib.request.Request(f"https://{host_brawlify}/v1/brawlers", headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    data = resp.read()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "application/json")
+                    self.end_headers()
+                    self.wfile.write(data)
+            except Exception:
+                self.send_response(502)
+                self.end_headers()
         elif parsed.path.startswith("/api/jugador/"):
             tag = parsed.path.replace("/api/jugador/", "").strip().upper()
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
