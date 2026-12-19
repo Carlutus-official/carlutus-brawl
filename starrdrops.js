@@ -223,26 +223,21 @@ function reiniciarAlbumStarr() {
   guardarProgresoStarr();
 }
 
-async function cargarRetratosOficiales() {
-  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
-  try {
-    const resp = await fetch("/api/retratos");
-    if (!resp.ok) return;
-    const data = await resp.json();
-    const cdnHost = ["cdn", "brawlify", "com"].join(".");
-    (data.list || []).forEach(b => {
-      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
-      mapaRetratosBrawlers[clave] = b.imageUrl || `https://${cdnHost}/brawlers/borderless/${b.id}.png`;
-    });
-    actualizarVistaStarr();
-  } catch (e) {}
-}
-
-
 function obtenerFotoBrawler(nombre) {
-  const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return mapaRetratosBrawlers[clave] || "";
+  // Convierte el nombre (ej: "8-Bit" -> "8-bit", "El Primo" -> "el-primo")
+  const nombreUrl = nombre.toLowerCase()
+    .replace(/\s+/g, "-")
+    .replace(/[^a-z0-9-]/g, "");
+  
+  // Ruta directa oficial al retrato cuadrado en Brawlify
+  return `https://brawlify.com{nombreUrl}.png`;
 }
+
+// Ya no hace falta descargar una lista gigante que pueda dar error
+function cargarRetratosOficiales() {
+  actualizarVistaStarr();
+}
+
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
