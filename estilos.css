@@ -239,4 +239,7 @@ h1, h2, h3, button, select, input, .tab-btn, .btn-accion, .btn-dado, .btn-reset,
   .rareza-full-txt { font-size: 2.3rem; }
   .premio-full-box { padding: 25px 20px; width: 85%; }
 }
+.album-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 8px 4px; min-height: 76px; }
+.album-retrato { width: 48px; height: 48px; object-fit: contain; border-radius: 8px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8)); }
+
 
