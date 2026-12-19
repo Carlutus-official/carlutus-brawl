@@ -8,7 +8,12 @@ TOKEN = os.environ.get("BRAWL_TOKEN", "")
 
 class BrawlHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
-        if self.path.startswith("/api/jugador/"):
+        if self.path == "/ping":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain")
+            self.end_headers()
+            self.wfile.write(b"OK")
+        elif self.path.startswith("/api/jugador/"):
             tag = self.path.replace("/api/jugador/", "").strip().upper()
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
             url_proxy = f"https://{proxy_host}/v1/players/%23{tag}"
