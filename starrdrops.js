@@ -1,7 +1,7 @@
 let starrEstado = JSON.parse(localStorage.getItem("carlutusStarr") || "null") || {
   drops: 2,
-  monedas: 150,
-  creditos: 50,
+  monedas: 100,
+  creditos: 30,
   desbloqueados: []
 };
 
@@ -15,6 +15,14 @@ const rarezasStarr = [
   { nombre: "ÉPICO", color: "#d850ff", probSubir: 0.35 },
   { nombre: "MÍTICO", color: "#fe5e72", probSubir: 0.25 },
   { nombre: "LEGENDARIO", color: "#fff11e", probSubir: 0 }
+];
+
+const tablaRecursosStarr = [
+  { monedas: 10, creditos: 5 },
+  { monedas: 25, creditos: 15 },
+  { monedas: 50, creditos: 30 },
+  { monedas: 100, creditos: 70 },
+  { monedas: 200, creditos: 100 }
 ];
 
 function guardarProgresoStarr() {
@@ -108,36 +116,57 @@ function cerrarPantallaStarr() {
   document.getElementById("pantallaStarr").style.display = "none";
 }
 
-function abrirStarrDropFinal(nivelRareza) {
+function elegirBrawlerPorReglas(nivelRareza) {
   const todos = obtenerTodosLosBrawlersStarr();
   const faltan = todos.filter(b => !starrEstado.desbloqueados.includes(b.nombre));
-  const probBrawler = [0.08, 0.16, 0.30, 0.50, 0.85][nivelRareza] || 0.1;
+  if (faltan.length === 0) return null;
 
+  const tirada = Math.random();
+  let calidadObjetivo = null;
+
+  if (nivelRareza === 2) {
+    if (tirada < 0.25) calidadObjetivo = "Especial";
+    else if (tirada < 0.37) calidadObjetivo = "Superespecial";
+  } else if (nivelRareza === 3) {
+    if (tirada < 0.25) calidadObjetivo = "Épico";
+    else if (tirada < 0.33) calidadObjetivo = "Mítico";
+  } else if (nivelRareza === 4) {
+    if (tirada < 0.16) calidadObjetivo = "Mítico";
+    else if (tirada < 0.22) calidadObjetivo = "Legendario";
+  }
+
+  if (!calidadObjetivo) return null;
+
+  const candidatos = faltan.filter(b => b.calidad === calidadObjetivo);
+  if (candidatos.length === 0) return null;
+  return candidatos[Math.floor(Math.random() * candidatos.length)];
+}
+
+function abrirStarrDropFinal(nivelRareza) {
   const iconoFull = document.getElementById("iconoPremioFull");
   const textoFull = document.getElementById("textoPremioFull");
   const cajaFull = document.getElementById("cajaPremioFull");
   cajaFull.style.borderColor = rarezasStarr[nivelRareza].color;
 
-  if (faltan.length > 0 && Math.random() < probBrawler) {
-    const nuevo = faltan[Math.floor(Math.random() * faltan.length)];
-    starrEstado.desbloqueados.push(nuevo.nombre);
+  const brawlerGanado = nivelRareza >= 2 ? elegirBrawlerPorReglas(nivelRareza) : null;
+
+  if (brawlerGanado) {
+    starrEstado.desbloqueados.push(brawlerGanado.nombre);
     iconoFull.innerText = "🌟";
-    textoFull.innerHTML = `¡NUEVO BRAWLER!<br><span style="color:${nuevo.color}; font-size:2.6rem;">${nuevo.nombre}</span><br><span style="font-size:1.1rem; color:#ccc;">(${nuevo.calidad})</span>`;
-    document.getElementById("starrRecompensa").innerHTML = `🎉 Desbloqueaste a <b style="color:${nuevo.color};">${nuevo.nombre}</b>`;
-   } else {
-    const mult = nivelRareza + 1;
-    if (Math.random() < 0.6) {
-      const ganadas = (25 + Math.floor(Math.random() * 26)) * mult;
-      starrEstado.monedas += ganadas;
+    textoFull.innerHTML = `¡NUEVO BRAWLER!<br><span style="color:${brawlerGanado.color}; font-size:2.6rem;">${brawlerGanado.nombre}</span><br><span style="font-size:1.1rem; color:#ccc;">(${brawlerGanado.calidad})</span>`;
+    document.getElementById("starrRecompensa").innerHTML = `🎉 Desbloqueaste a <b style="color:${brawlerGanado.color};">${brawlerGanado.nombre}</b>`;
+  } else {
+    const rec = tablaRecursosStarr[nivelRareza];
+    if (Math.random() < 0.55) {
+      starrEstado.monedas += rec.monedas;
       iconoFull.innerText = "🪙";
-      textoFull.innerHTML = `+${ganadas}<br><span style="color:#ffcc00;">MONEDAS</span>`;
-      document.getElementById("starrRecompensa").innerHTML = `🪙 Ganaste <b>+${ganadas} Monedas</b>`;
+      textoFull.innerHTML = `+${rec.monedas}<br><span style="color:#ffcc00;">MONEDAS</span>`;
+      document.getElementById("starrRecompensa").innerHTML = `🪙 Ganaste <b>+${rec.monedas} Monedas</b>`;
     } else {
-      const creds = (15 + Math.floor(Math.random() * 16)) * mult;
-      starrEstado.creditos += creds;
+      starrEstado.creditos += rec.creditos;
       iconoFull.innerText = "🔵";
-      textoFull.innerHTML = `+${creds}<br><span style="color:#00d2ff;">CRÉDITOS</span>`;
-      document.getElementById("starrRecompensa").innerHTML = `🔵 Ganaste <b>+${creds} Créditos</b>`;
+      textoFull.innerHTML = `+${rec.creditos}<br><span style="color:#00d2ff;">CRÉDITOS</span>`;
+      document.getElementById("starrRecompensa").innerHTML = `🔵 Ganaste <b>+${rec.creditos} Créditos</b>`;
     }
   }
 
@@ -186,7 +215,7 @@ function canjearBrawlerCreditos() {
 
 function reiniciarAlbumStarr() {
   if (!confirm("¿Seguro que quieres reiniciar tu álbum y volver a 0?")) return;
-  starrEstado = { drops: 2, monedas: 150, creditos: 50, desbloqueados: [] };
+  starrEstado = { drops: 2, monedas: 100, creditos: 30, desbloqueados: [] };
   document.getElementById("starrRecompensa").innerText = "Progreso reiniciado (2 Starr Drops de inicio).";
   guardarProgresoStarr();
 }
