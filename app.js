@@ -247,3 +247,7 @@ function reiniciarSesion() {
     dibujarRuleta("ruletaBrawler", new Array(), () => "", () => ""); document.getElementById("btnBrawler").disabled = true;
   }
 }
+document.fonts.ready.then(() => {
+  recalcularCalidadesDisponibles();
+  if (calidadSeleccionada) actualizarRuletaBrawlers();
+});
