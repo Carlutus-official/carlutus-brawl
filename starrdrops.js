@@ -239,6 +239,22 @@ async function cargarRetratosOficiales() {
   }
 }
 
+let mapaRetratosBrawlers = {};
+
+async function cargarRetratosOficiales() {
+  if (Object.keys(mapaRetratosBrawlers).length > 0) return;
+  try {
+    const hostApi = ["api", "brawlify", "com"].join(".");
+    const resp = await fetch(`https://${hostApi}/v1/brawlers`);
+    const data = await resp.json();
+    (data.list || []).forEach(b => {
+      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      mapaRetratosBrawlers[clave] = b.imageUrl2 || b.imageUrl;
+    });
+    actualizarVistaStarr();
+  } catch (e) {}
+}
+
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
   if (!mEl) return;
@@ -277,7 +293,8 @@ function actualizarVistaStarr() {
 
 cargarRetratosOficiales();
 setTimeout(actualizarVistaStarr, 300);
-// --- MODO DESARROLLADOR PRIVADO (VERIFICADO POR SERVIDOR) ---
+
+// --- MODO DESARROLLADOR PRIVADO ---
 (async function verificarAccesoDev() {
   const params = new URLSearchParams(window.location.search);
   const clave = params.get("dev");
@@ -294,7 +311,6 @@ setTimeout(actualizarVistaStarr, 300);
 
 function abrirPanelDesarrollador() {
   if (document.getElementById("panelDevFlotante")) return;
-
   const panel = document.createElement("div");
   panel.id = "panelDevFlotante";
   panel.style.cssText = "position:fixed; bottom:15px; right:15px; background:#0f1322; border:3px solid #ff3b3b; border-radius:16px; padding:15px; z-index:9998; box-shadow:0 10px 30px rgba(0,0,0,0.9); text-align:center; max-width:260px;";
@@ -330,4 +346,3 @@ function devResetLimites() {
   localStorage.setItem("carlutusLimites", JSON.stringify({ fecha: hoy, brawldle: 0, hol: 0 }));
   alert("✅ Límites diarios de minijuegos reseteados a 0/3.");
 }
-
