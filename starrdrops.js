@@ -166,8 +166,8 @@ function abrirStarrDropFinal(nivelRareza) {
     } else {
       starrEstado.creditos += rec.creditos;
       iconoFull.innerText = "🎟️";
-      textoFull.innerHTML = `+${rec.creditos}<br><span style="color:#00d2ff;">CRÉDITOS</span>`;
-      document.getElementById("starrRecompensa").innerHTML = `🎟️ Ganaste <b>+${rec.creditos} Créditos</b>`;
+      textoFull.innerHTML = `+${rec.creditos}<br><span style="color:#00d2ff;">TICKETS</span>`;
+      document.getElementById("starrRecompensa").innerHTML = `🎟️ Ganaste <b>+${rec.creditos} Tickets</b>`;
     }
   }
 
@@ -197,7 +197,7 @@ function comprarLegendario() {
 
 function canjearBrawlerCreditos() {
   if (starrEstado.creditos < 250) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 250 Créditos para desbloquear un Brawler.";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 250 Tickets para desbloquear un Brawler.";
     return;
   }
   const todos = obtenerTodosLosBrawlersStarr();
