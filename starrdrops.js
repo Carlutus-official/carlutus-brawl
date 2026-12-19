@@ -165,9 +165,9 @@ function abrirStarrDropFinal(nivelRareza) {
       document.getElementById("starrRecompensa").innerHTML = `🪙 Ganaste <b>+${rec.monedas} Monedas</b>`;
     } else {
       starrEstado.creditos += rec.creditos;
-      iconoFull.innerText = "🔵";
+      iconoFull.innerText = "🎟️";
       textoFull.innerHTML = `+${rec.creditos}<br><span style="color:#00d2ff;">CRÉDITOS</span>`;
-      document.getElementById("starrRecompensa").innerHTML = `🔵 Ganaste <b>+${rec.creditos} Créditos</b>`;
+      document.getElementById("starrRecompensa").innerHTML = `🎟️ Ganaste <b>+${rec.creditos} Créditos</b>`;
     }
   }
 
@@ -177,27 +177,27 @@ function abrirStarrDropFinal(nivelRareza) {
 
 function comprarStarrNormal() {
   if (starrEstado.monedas < 200) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 150 Monedas. ¡Juega Brawldle o ¿Quién tiene más copas? para ganar!";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 200 Monedas. ¡Juega Brawldle o ¿Quién tiene más copas? para ganar!";
     return;
   }
-  starrEstado.monedas -= 150;
+  starrEstado.monedas -= 200;
   guardarProgresoStarr();
   lanzarPantallaStarr(0);
 }
 
 function comprarLegendario() {
   if (starrEstado.monedas < 1000) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 500 Monedas para un Starr Drop Legendario.";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 1000 Monedas para un Starr Drop Legendario.";
     return;
   }
-  starrEstado.monedas -= 500;
+  starrEstado.monedas -= 1000;
   guardarProgresoStarr();
   lanzarPantallaStarr(4);
 }
 
 function canjearBrawlerCreditos() {
   if (starrEstado.creditos < 250) {
-    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 300 Créditos para desbloquear un Brawler.";
+    document.getElementById("starrRecompensa").innerText = "⚠️ Necesitas 250 Créditos para desbloquear un Brawler.";
     return;
   }
   const todos = obtenerTodosLosBrawlersStarr();
@@ -206,10 +206,10 @@ function canjearBrawlerCreditos() {
     document.getElementById("starrRecompensa").innerText = "🏆 ¡Ya tienes TODOS los Brawlers del álbum!";
     return;
   }
-  starrEstado.creditos -= 300;
+  starrEstado.creditos -= 250;
   const nuevo = faltan[Math.floor(Math.random() * faltan.length)];
   starrEstado.desbloqueados.push(nuevo.nombre);
-  document.getElementById("starrRecompensa").innerHTML = `🔵 ¡Canjeado! Desbloqueaste a <span style="color:${nuevo.color};">${nuevo.nombre}</span>`;
+  document.getElementById("starrRecompensa").innerHTML = `🎟️ ¡Canjeado! Desbloqueaste a <span style="color:${nuevo.color};">${nuevo.nombre}</span>`;
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   guardarProgresoStarr();
 }
@@ -220,7 +220,6 @@ function reiniciarAlbumStarr() {
   document.getElementById("starrRecompensa").innerText = "Álbum reiniciado a 0. ¡Juega minijuegos para ganar Starr Drops!";
   guardarProgresoStarr();
 }
-
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
