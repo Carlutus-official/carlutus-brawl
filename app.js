@@ -58,16 +58,22 @@ const coloresCalidad = {
 const refuerzos = ["Daño (+15%)", "Escudo (+900 PS)", "Velocidad", "Visión", "Curación (+50%)", "Carga Súper (+10%)", "Gadget extra (+1)"];
 
 const modosJuego = [
-  { nombre: "Atrapagemas", icono: "💎" }, { nombre: "Supervivencia (Solo)", icono: "💀" },
-  { nombre: "Supervivencia (Dúo)", icono: "👥" }, { nombre: "Balón Brawl", icono: "⚽" },
-  { nombre: "Atraco", icono: "💰" }, { nombre: "Caza Estelar", icono: "⭐" },
-  { nombre: "Noqueo", icono: "❌" }, { nombre: "Zona Restringida", icono: "🚩" },
-  { nombre: "Destrucción", icono: "💥" }, { nombre: "Duelos 1v1", icono: "⚔️" },
-  { nombre: "Basket Brawl", icono: "🏀" }, { nombre: "Vóley Brawl", icono: "🏐" },
-  { nombre: "Pintura Brawl", icono: "🎨" }, { nombre: "Cazadores", icono: "🎯" },
-  { nombre: " Carga Explosiva", icono: "💣" }, { nombre: "5v5 Balón Brawl", icono: "🏟️" },
-  { nombre: "5v5 Noqueo", icono: "🔥" }
+  { nombre: "Atrapagemas", icono: "💎" },
+  { nombre: "Supervivencia (Solo)", icono: "💀" },
+  { nombre: "Supervivencia (Dúo)", icono: "👥" },
+  { nombre: "Balón Brawl", icono: "⚽" },
+  { nombre: "Atraco", icono: "💰" },
+  { nombre: "Caza Estelar", icono: "⭐" },
+  { nombre: "Noqueo", icono: "❌" },
+  { nombre: "Zona Restringida", icono: "🚩" },
+  { nombre: "Arena", icono: "🏟️" },
+  { nombre: "Especiales", icono: "✨" },
+  { nombre: "Hockey Brawl", icono: "🏒" },
+  { nombre: "Destrucción", icono: "💥" },
+  { nombre: "Modos 5vs5", icono: "🖐️" },
+  { nombre: "Duelos", icono: "⚔️" }
 ];
+
 
 let usados = new Set();
 let calidadesActivas = [];
