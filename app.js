@@ -144,7 +144,7 @@ function dibujarRuleta(ctx, etiquetas, colores, anguloActual) {
     ctx.translate(cx, cy);
     ctx.rotate(inicio + arco / 2);
     ctx.textAlign = "right";
-    ctx.fillStyle = (etiquetas[i] === "Especial" || etiquetas[i] === "Legendario" || etiquetas[i] === "Ultra") ? "#000" : "#fff";
+    ctx.fillStyle = (etiquetas[i] === "Especial" || etiquetas[i] === "Legendario" || etiquetas[i] === "Ultra" || colores[i] === "#ffffff") ? "#000" : "#fff";
     ctx.font = n > 18 ? "bold 10px 'Lilita One', sans-serif" : "bold 13px 'Lilita One', sans-serif";
     ctx.fillText(etiquetas[i], radio - 12, 4);
     ctx.restore();
