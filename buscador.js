@@ -83,41 +83,40 @@ async function buscarJugador() {
 }
 
 function mostrarPerfil(j) {
+  jugadorActualBuscado = j;
   document.getElementById("resultadoJugador").style.display = "block";
   document.getElementById("perfilTag").innerText = j.tag;
-
-  const iconId = (j.icon && j.icon.id) ? j.icon.id : 28000000;
-  const cdnHost = ["cdn", "brawlify", "com"].join(".");
-  const baseIconUrl = "https://" + cdnHost + "/profile-icons/regular/";
-  const imgEl = document.getElementById("perfilIcono");
-  imgEl.src = baseIconUrl + iconId + ".png";
-  imgEl.onerror = () => { imgEl.src = baseIconUrl + "28000000.png"; };
-
-  const nombreEl = document.getElementById("perfilNombre");
-  nombreEl.innerText = j.name;
-  if (j.nameColor) nombreEl.style.color = "#" + j.nameColor.slice(4);
-
+  document.getElementById("perfilNombre").innerText = j.name;
   document.getElementById("perfilClub").innerText = j.club && j.club.name ? `🛡️ ${j.club.name}` : "🛡️ Sin Club";
   document.getElementById("perfilTrofeos").innerText = j.trophies.toLocaleString("es-ES");
   document.getElementById("perfilMaxTrofeos").innerText = j.highestTrophies.toLocaleString("es-ES");
 
+  const cdnIcons = ["cdn", "brawlify", "com"].join(".");
+  const iconId = j.icon && j.icon.id ? j.icon.id : 28000000;
+  document.getElementById("perfilIcono").src = `https://${cdnIcons}/profile-icons/regular/${iconId}.png`;
+
   document.getElementById("stat3v3").innerText = (j["3vs3Victories"] || 0).toLocaleString("es-ES");
   document.getElementById("statSolo").innerText = (j.soloVictories || 0).toLocaleString("es-ES");
   document.getElementById("statDuo").innerText = (j.duoVictories || 0).toLocaleString("es-ES");
-  document.getElementById("statBrawlers").innerText = j.brawlers ? j.brawlers.length : 0;
+  document.getElementById("statBrawlers").innerText = (j.brawlers || []).length;
 
-  const totalPrestigios = (j.brawlers || []).filter(b => (b.highestTrophies || 0) >= 1000).length;
-  document.getElementById("statPrestigio").innerText = totalPrestigios;
+  const prestigios = (j.brawlers || []).filter(b => b.highestTrophies >= 1000).length;
+  document.getElementById("statPrestigio").innerText = prestigios;
 
   const brawlersOrdenados = [...(j.brawlers || [])].sort((a, b) => b.trophies - a.trophies);
-  document.getElementById("gridBrawlersJugador").innerHTML = brawlersOrdenados.map(b => `
-    <div class="brawler-mini" style="${b.highestTrophies >= 1000 ? 'border-color:#d850ff; box-shadow: 0 0 10px rgba(216,80,255,0.4);' : ''}">
-      <div class="brawler-mini-nom">${b.name}</div>
-      <div class="brawler-mini-copas">🏆 ${b.trophies} <span style="font-size:0.7rem;color:#888;">(Máx ${b.highestTrophies})</span></div>
-      <div class="brawler-mini-fuerza">⚡ Fuerza ${b.power}</div>
-    </div>
-  `).join("");
+  document.getElementById("gridBrawlersJugador").innerHTML = brawlersOrdenados.map(b => {
+    const fotoUrl = b.id ? `https://${cdnIcons}/brawlers/borders/${b.id}.png` : "";
+    return `
+      <div class="brawler-mini" style="${b.highestTrophies >= 1000 ? 'border-color:#d850ff; box-shadow: 0 0 10px rgba(216,80,255,0.4);' : ''}">
+        ${fotoUrl ? `<img src="${fotoUrl}" alt="${b.name}" style="width:52px; height:52px; border-radius:10px; border:2px solid #000; margin-bottom:4px;" onerror="this.style.display='none'">` : ""}
+        <div class="brawler-mini-nom">${b.name}</div>
+        <div class="brawler-mini-copas">🏆 ${b.trophies} <span style="font-size:0.7rem;color:#888;">(Máx ${b.highestTrophies})</span></div>
+        <div class="brawler-mini-fuerza">⚡ Fuerza ${b.power}</div>
+      </div>
+    `;
+  }).join("");
 }
+
 
 function enviarCuentaARuleta() {
   if (!ultimoJugadorCargado) return;
