@@ -218,8 +218,10 @@ function reiniciarAlbumStarr() {
 
 const aliasEspanolIngles = {
   "SEORP": "MRP", "SENORP": "MRP", "SRP": "MRP",
-  "GENIO": "GENE", "LARRYYLAWRIE": "LARRYLAWRIE", "THUNDERFROGS": "THUNDERFROG"
+  "GENIO": "GENE", "LARRYYLAWRIE": "LARRYLAWRIE",
+  "THUNDERFROGS": "THUNDER", "THUNDERFROG": "THUNDER"
 };
+
 
 const idsBrawlersExactos = {
   "SHELLY": 16000000, "COLT": 16000001, "BULL": 16000002, "BROCK": 16000003, "RICO": 16000004,
@@ -263,11 +265,17 @@ sincronizarIdsOficialesSupercell();
 function obtenerFotoBrawler(nombre) {
   let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
-  const id = idsBrawlersExactos[clave];
+  
+  let id = idsBrawlersExactos[clave];
+  if (!id && clave.includes("THUNDER")) {
+    id = idsBrawlersExactos["THUNDER"] || idsBrawlersExactos["FROGS"] || idsBrawlersExactos["THUNDERFROGS"];
+  }
   if (!id) return "";
+  
   const cdn = ["cdn", "brawlify", "com"].join(".");
   return `https://${cdn}/brawlers/borders/${id}.png`;
 }
+
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
