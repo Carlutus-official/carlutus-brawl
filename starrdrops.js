@@ -219,10 +219,14 @@ function reiniciarAlbumStarr() {
 const aliasEspanolIngles = {
   "SEORP": "MRP",
   "SENORP": "MRP",
-  "GENIO": "GENE",
+  "SRP": "MRP",
   "LARRYYLAWRIE": "LARRYLAWRIE",
-  "THUNDERFROGS": "THUNDERFROGS"
+  "LARRYLAWRIE": "LARRYLAWRIE",
+  "GENIO": "GENE",
+  "THUNDERFROGS": "THUNDERFROG",
+  "THUNDERFROG": "THUNDERFROGS"
 };
+
 
 const idsBrawlersExactos = {
   "SHELLY": 16000000, "COLT": 16000001, "BULL": 16000002, "BROCK": 16000003, "RICO": 16000004,
