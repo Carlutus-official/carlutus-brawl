@@ -254,55 +254,59 @@ function girarBrawler() {
       requestAnimationFrame(animar);
     } else {
       girandoBrawler = false;
-      const b = listaActualBrawlers[indiceActual];
-      tocarSonido("ganar");
+      try {
+        const b = listaActualBrawlers[indiceActual];
+        tocarSonido("ganar");
 
-      const badge = document.getElementById("calidadTag");
-      badge.innerText = calidadSeleccionada.toUpperCase();
-      badge.style.background = coloresCalidad[calidadSeleccionada];
-      badge.style.color = (calidadSeleccionada === "Especial" || calidadSeleccionada === "Legendario") ? "#000" : "#fff";
+        const badge = document.getElementById("calidadTag");
+        badge.innerText = calidadSeleccionada.toUpperCase();
+        badge.style.background = coloresCalidad[calidadSeleccionada];
+        badge.style.color = (calidadSeleccionada === "Especial" || calidadSeleccionada === "Legendario") ? "#000" : "#fff";
 
-      document.getElementById("nombreBrawler").innerText = b.n;
+        document.getElementById("nombreBrawler").innerText = b.n;
 
-      const imgRuleta = document.getElementById("fotoBrawlerRuleta");
-      if (imgRuleta && typeof obtenerFotoBrawler === "function") {
-        const urlFoto = obtenerFotoBrawler(b.n);
-        imgRuleta.src = urlFoto;
-        imgRuleta.style.display = urlFoto ? "block" : "none";
-        imgRuleta.onerror = () => { imgRuleta.style.display = "none"; };
-      }
-
-      if (cuentaConectada) {
-        const bReal = cuentaConectada.brawlers.find(x => normalizarNombre(x.name) === normalizarNombre(b.n));
-        if (bReal) {
-          const gReal = (bReal.gadgets && bReal.gadgets.length > 0) ? bReal.gadgets[Math.floor(Math.random() * bReal.gadgets.length)].name : "No desbloqueado";
-          const sReal = (bReal.starPowers && bReal.starPowers.length > 0) ? bReal.starPowers[Math.floor(Math.random() * bReal.starPowers.length)].name : "No desbloqueada";
-          const gearsReales = (bReal.gears && bReal.gears.length > 0) ? [...bReal.gears].sort(() => 0.5 - Math.random()) : [];
-          document.getElementById("gadget").innerText = gReal;
-          document.getElementById("estelar").innerText = sReal;
-          document.getElementById("refuerzo1").innerText = gearsReales[0] ? gearsReales[0].name : "Ninguno";
-          document.getElementById("refuerzo2").innerText = gearsReales[1] ? gearsReales[1].name : "Ninguno";
-          document.getElementById("hiper").innerText = (bReal.power === 11 && b.h !== "Sin Hipercarga") ? b.h : "No disponible";
+        const imgRuleta = document.getElementById("fotoBrawlerRuleta");
+        if (imgRuleta && typeof obtenerFotoBrawler === "function") {
+          const urlFoto = obtenerFotoBrawler(b.n);
+          imgRuleta.src = urlFoto;
+          imgRuleta.style.display = urlFoto ? "block" : "none";
+          imgRuleta.onerror = () => { imgRuleta.style.display = "none"; };
         }
-      } else {
-        const r = [...refuerzos].sort(() => 0.5 - Math.random());
-        document.getElementById("gadget").innerText = b.g[Math.floor(Math.random() * b.g.length)];
-        document.getElementById("estelar").innerText = b.s[Math.floor(Math.random() * b.s.length)];
-        document.getElementById("refuerzo1").innerText = r[0];
-        document.getElementById("refuerzo2").innerText = r[1];
-        document.getElementById("hiper").innerText = b.h;
-      }
 
-      if (document.getElementById("chkNoRepetir").checked) {
-        usados.add(b.n);
-        actualizarHistorial();
+        if (cuentaConectada) {
+          const bReal = (cuentaConectada.brawlers || []).find(x => normalizarNombre(x.name) === normalizarNombre(b.n));
+          if (bReal) {
+            const gReal = (bReal.gadgets && bReal.gadgets.length > 0) ? bReal.gadgets[Math.floor(Math.random() * bReal.gadgets.length)].name : "No desbloqueado";
+            const sReal = (bReal.starPowers && bReal.starPowers.length > 0) ? bReal.starPowers[Math.floor(Math.random() * bReal.starPowers.length)].name : "No desbloqueada";
+            const gearsReales = (bReal.gears && bReal.gears.length > 0) ? [...bReal.gears].sort(() => 0.5 - Math.random()) : [];
+            document.getElementById("gadget").innerText = gReal;
+            document.getElementById("estelar").innerText = sReal;
+            document.getElementById("refuerzo1").innerText = gearsReales[0] ? gearsReales[0].name : "Ninguno";
+            document.getElementById("refuerzo2").innerText = gearsReales[1] ? gearsReales[1].name : "Ninguno";
+            document.getElementById("hiper").innerText = (bReal.power === 11 && b.h !== "Sin Hipercarga") ? b.h : "No disponible";
+          }
+        } else {
+          const r = [...refuerzos].sort(() => 0.5 - Math.random());
+          document.getElementById("gadget").innerText = b.g[Math.floor(Math.random() * b.g.length)];
+          document.getElementById("estelar").innerText = b.s[Math.floor(Math.random() * b.s.length)];
+          document.getElementById("refuerzo1").innerText = r[0];
+          document.getElementById("refuerzo2").innerText = r[1];
+          document.getElementById("hiper").innerText = b.h;
+        }
+
+        if (document.getElementById("chkNoRepetir").checked) {
+          usados.add(b.n);
+          actualizarHistorial();
+        }
+      } finally {
+        document.getElementById("btnCalidad").disabled = false;
+        recalcularCalidadesDisponibles();
       }
-      document.getElementById("btnCalidad").disabled = false;
-      recalcularCalidadesDisponibles();
     }
   }
   requestAnimationFrame(animar);
 }
+
 
 function tirarDadoModo() {
   if (tirandoDado) return;
