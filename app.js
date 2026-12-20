@@ -192,51 +192,91 @@ function actualizarRuletaBrawlers() {
 }
 
 function girarBrawler() {
-  if (brawlersActuales.length === 0) return;
-  document.getElementById("btnCalidad").disabled = true; document.getElementById("btnBrawler").disabled = true;
-  const ganador = Math.floor(Math.random() * brawlersActuales.length), grados = 360 / brawlersActuales.length;
-  const destino = 270 - (ganador * grados) - (grados / 2), nuevoAngulo = angulo2 + 2160 + ((destino - (angulo2 % 360) + 360) % 360);
-  animarGiro("ruletaBrawler", angulo2, nuevoAngulo, brawlersActuales.length, 3800, (fin) => {
-    angulo2 = fin; const b = brawlersActuales.at(ganador); tocarSonido("ganar");
-    let gadget = b.g.at(Math.floor(Math.random() * b.g.length)), estelar = b.e.at(Math.floor(Math.random() * b.e.length)), r1 = "", r2 = "";
-    if (b.datosApi) {
-      const api = b.datosApi;
-      gadget = (api.gadgets && api.gadgets.length > 0) ? api.gadgets.at(Math.floor(Math.random() * api.gadgets.length)).name : "❌ Sin Gadget";
-      estelar = (api.starPowers && api.starPowers.length > 0) ? api.starPowers.at(Math.floor(Math.random() * api.starPowers.length)).name : "❌ Sin Estelar";
-      if (api.gears && api.gears.length > 0) {
-        const mez = api.gears.slice().sort(() => Math.random() - 0.5);
-        r1 = traducirRefuerzo(mez.at(0).name); r2 = mez.length > 1 ? traducirRefuerzo(mez.at(1).name) : "❌ Solo 1 refuerzo";
-      } else { r1 = "❌ Sin refuerzos"; r2 = "❌ Sin refuerzos"; }
-    } else {
-      const mez = refuerzosLista.slice().sort(() => Math.random() - 0.5); r1 = mez.at(0); r2 = mez.at(1);
+  if (!calidadSeleccionada || girandoBrawler || listaActualBrawlers.length === 0) return;
+  girandoBrawler = true;
+  document.getElementById("btnBrawler").disabled = true;
+  document.getElementById("btnCalidad").disabled = true;
+
+  const vueltas = 5 + Math.random() * 4;
+  const destino = anguloBrawler + vueltas * Math.PI * 2;
+  const inicio = performance.now();
+  const duracion = 3400;
+  let ultimoIndice = -1;
+
+  function animar(ahora) {
+    const progreso = Math.min((ahora - inicio) / duracion, 1);
+    const ease = 1 - Math.pow(1 - progreso, 3.5);
+    anguloBrawler = destino * ease;
+    dibujarRuleta(ctxBrawler, listaActualBrawlers.map(b => b.n), Array(listaActualBrawlers.length).fill("#1d2642"), anguloBrawler);
+
+    const n = listaActualBrawlers.length;
+    const indiceActual = Math.floor(((1.5 * Math.PI - (anguloBrawler % (Math.PI * 2))) + Math.PI * 4) % (Math.PI * 2) / ((Math.PI * 2) / n));
+    if (indiceActual !== ultimoIndice) {
+      tocarSonido("tic");
+      ultimoIndice = indiceActual;
     }
-    const tarjeta = document.getElementById("tarjeta"), tag = document.getElementById("calidadTag"), nom = document.getElementById("nombreBrawler");
-    tag.innerText = calidadSeleccionada.id; nom.innerText = b.datosApi ? b.n + " (Fuerza " + b.datosApi.power + ")" : b.n;
-    if (calidadSeleccionada.esUltra) { tarjeta.style.borderColor = "#ff4b6e"; tag.style.background = ULTRA_GRADIENT_CSS; nom.style.color = "#ffd426"; }
-    else { tarjeta.style.borderColor = calidadSeleccionada.color; tag.style.background = calidadSeleccionada.color; nom.style.color = calidadSeleccionada.color; }
-    document.getElementById("gadget").innerText = gadget; document.getElementById("estelar").innerText = estelar;
-    document.getElementById("refuerzo1").innerText = r1; document.getElementById("refuerzo2").innerText = r2;
-    document.getElementById("hiper").innerText = b.h || "Sin Hipercarga";
-    usados.add(b.n); historial.unshift({ nombre: b.n, bg: calidadSeleccionada.esUltra ? ULTRA_GRADIENT_CSS : calidadSeleccionada.color });
-    renderizarHistorial(); recalcularCalidadesDisponibles(); actualizarRuletaBrawlers();
-    if (brawlersActuales.length > 0) document.getElementById("btnBrawler").disabled = false;
-  });
+
+    if (progreso < 1) {
+      requestAnimationFrame(animar);
+    } else {
+      girandoBrawler = false;
+      const b = listaActualBrawlers[indiceActual];
+      tocarSonido("ganar");
+
+      const badge = document.getElementById("calidadTag");
+      badge.innerText = calidadSeleccionada.toUpperCase();
+      badge.style.background = coloresCalidad[calidadSeleccionada];
+      badge.style.color = (calidadSeleccionada === "Especial" || calidadSeleccionada === "Legendario") ? "#000" : "#fff";
+
+      document.getElementById("nombreBrawler").innerText = b.n;
+
+      const imgRuleta = document.getElementById("fotoBrawlerRuleta");
+      if (imgRuleta && typeof obtenerFotoBrawler === "function") {
+        const urlFoto = obtenerFotoBrawler(b.n);
+        imgRuleta.src = urlFoto;
+        imgRuleta.style.display = urlFoto ? "block" : "none";
+        imgRuleta.onerror = () => { imgRuleta.style.display = "none"; };
+      }
+
+      if (cuentaConectada) {
+        const bReal = cuentaConectada.brawlers.find(x => normalizarNombre(x.name) === normalizarNombre(b.n));
+        if (bReal) {
+          const gReal = (bReal.gadgets && bReal.gadgets.length > 0)
+            ? bReal.gadgets[Math.floor(Math.random() * bReal.gadgets.length)].name
+            : "No desbloqueado";
+          const sReal = (bReal.starPowers && bReal.starPowers.length > 0)
+            ? bReal.starPowers[Math.floor(Math.random() * bReal.starPowers.length)].name
+            : "No desbloqueada";
+          const gearsReales = (bReal.gears && bReal.gears.length > 0)
+            ? [...bReal.gears].sort(() => 0.5 - Math.random())
+            : [];
+
+          document.getElementById("gadget").innerText = gReal;
+          document.getElementById("estelar").innerText = sReal;
+          document.getElementById("refuerzo1").innerText = gearsReales[0] ? gearsReales[0].name : "Ninguno";
+          document.getElementById("refuerzo2").innerText = gearsReales[1] ? gearsReales[1].name : "Ninguno";
+          document.getElementById("hiper").innerText = (bReal.power === 11 && b.h !== "Sin Hipercarga") ? b.h : "No disponible";
+        }
+      } else {
+        const r = [...refuerzos].sort(() => 0.5 - Math.random());
+        document.getElementById("gadget").innerText = b.g[Math.floor(Math.random() * b.g.length)];
+        document.getElementById("estelar").innerText = b.s[Math.floor(Math.random() * b.s.length)];
+        document.getElementById("refuerzo1").innerText = r[0];
+        document.getElementById("refuerzo2").innerText = r[1];
+        document.getElementById("hiper").innerText = b.h;
+      }
+
+      if (document.getElementById("chkNoRepetir").checked) {
+        usados.add(b.n);
+        actualizarHistorial();
+      }
+      document.getElementById("btnCalidad").disabled = false;
+      recalcularCalidadesDisponibles();
+    }
+  }
+  requestAnimationFrame(animar);
 }
 
-function tirarDadoModo() {
-  const btn = document.getElementById("btnDado"), icono = document.getElementById("dadoIcono"), texto = document.getElementById("modoTexto");
-  btn.disabled = true; icono.classList.add("girando-dado"); let pasos = 0;
-  const intervalo = setInterval(() => {
-    const temp = modosJuego.at(Math.floor(Math.random() * modosJuego.length));
-    icono.innerHTML = '<span style="font-size:2rem;">' + temp.icono + '</span>'; texto.innerText = temp.nombre; tocarSonido("dado");
-    if (++pasos >= 16) { clearInterval(intervalo); icono.classList.remove("girando-dado"); tocarSonido("ganar"); btn.disabled = false; }
-  }, 80);
-}
-
-function renderizarHistorial() {
-  document.getElementById("contadorSalidos").innerText = historial.length;
-  document.getElementById("listaHistorial").innerHTML = historial.map(item => '<span class="chip-historial" style="background:' + item.bg + '">' + item.nombre + '</span>').join("");
-}
 
 function reiniciarSesion() {
   usados.clear(); historial = new Array(); renderizarHistorial(); recalcularCalidadesDisponibles();
