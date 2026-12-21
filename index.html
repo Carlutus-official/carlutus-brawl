@@ -154,7 +154,8 @@
         <div class="stat-item">⭐ <b>Brawlers:</b><br><span id="statBrawlers">0</span></div>
         <div class="stat-item" style="grid-column: span 2; border:1px solid #d850ff;">✨ <b>Prestigios (+1000 🏆):</b> <span id="statPrestigio">0</span></div>
       </div>
-              <button id="btnCopiarPerfil" onclick="copiarPerfilAlPortapapeles()" style="margin-top:14px; width:100%; background:#00d2ff; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">📤 Compartir Estadísticas del Jugador</button>
+             <button id="btnCopiarPerfil" onclick="descargarFotoPerfil()" style="margin-top:14px; width:100%; background:#00d2ff; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">📸 Descargar Foto del Perfil</button>
+ 
     </div>
 
     <h3 style="color:#ffcc00; margin-top:25px;">🏅 BRAWLERS DEL JUGADOR</h3>
@@ -192,7 +193,8 @@
       </div>
     </div>
         <div id="filasComparacion" class="filas-comp-box"></div>
-     <button id="btnCopiar1v1" onclick="copiarDueloAlPortapapeles()" style="margin-top:14px; width:100%; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">📤 Compartir Resultado del Duelo 1v1</button>
+      <button id="btnCopiar1v1" onclick="descargarFoto1v1()" style="margin-top:14px; width:100%; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">📸 Descargar Foto del Duelo 1v1</button>
+
   </div>
 
   </div>
@@ -316,10 +318,11 @@
 </div>
 
 <audio id="reproductorBrawl" loop></audio>
+<script src="https://cloudflare.com"></script>
 <script src="brawlers.js?v=21"></script>
 <script src="app.js?v=21"></script>
-<script src="buscador.js?v=27"></script>
-<script src="comparador.js?v=27"></script>
+<script src="buscador.js?v=28"></script>
+<script src="comparador.js?v=28"></script>
 <script src="minijuegos.js?v=21"></script>
 <script src="starrdrops.js?v=26"></script>
 </body>
