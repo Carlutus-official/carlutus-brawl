@@ -84,3 +84,20 @@ function renderizarDuelo(j1, j2) {
   else if (pts2 > pts1) ganadorEl.innerText = `🏆 GANA ${j2.name.toUpperCase()}`;
   else ganadorEl.innerText = "🤝 EMPATE TÉCNICO";
 }
+
+function copiarDueloAlPortapapeles() {
+  const j1 = document.getElementById("nomJ1").innerText;
+  const j2 = document.getElementById("nomJ2").innerText;
+  const p1 = document.getElementById("ptsJ1").innerText;
+  const p2 = document.getElementById("ptsJ2").innerText;
+  const ganador = document.getElementById("textoGanador1v1").innerText;
+
+  const texto = `⚔️ DUELO 1v1 - CARLUTUS BRAWL (@Carlutus)\n` +
+    `👤 ${j1} (${p1}) 🆚 ${j2} (${p2})\n` +
+    `🏆 Resultado: ${ganador}\n` +
+    `🌐 https://onrender.com`;
+
+  if (typeof compartirResultadoBrawl === "function") {
+    compartirResultadoBrawl("Duelo 1v1 - Carlutus Brawl", texto);
+  }
+}
