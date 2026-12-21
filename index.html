@@ -203,7 +203,7 @@
       <input type="text" id="inputBrawldle" list="listaBrawlersSugerencias" placeholder="Escribe un Brawler...">
       <datalist id="listaBrawlersSugerencias"></datalist>
       <button class="btn-accion" style="width:auto;" onclick="probarIntentoBrawldle()">PROBAR</button>
-      <button class="btn-reset" onclick="iniciarBrawldle()">🔄 Nuevo</button>
+      <button class="btn-reset" onclick="iniciarBrawldle(true)">🔄 Nuevo</button>
     </div>
     <p id="brawldleMensaje" class="estado-texto"></p>
     <div id="brawldleFilas"></div>
@@ -257,6 +257,10 @@
     </div>
 
     <h3 style="color:#ffcc00; margin-top:18px; font-size:1.1rem;">📖 TU ÁLBUM DE BRAWLERS</h3>
+    <div id="gridAlbumStarr" class="album-grid"></div>
+  </div>
+</div>
+
 <!-- PANTALLA COMPLETA DE APERTURA DE STARR DROP -->
 <div id="pantallaStarr" class="overlay-starr" style="display:none;" onclick="clicPantallaStarr()">
   <div class="rayos-starr" id="rayosStarr"></div>
@@ -265,27 +269,18 @@
 
     <div id="estrellaGigante" class="estrella-animada">
       <svg viewBox="0 0 240 240" width="300" height="300">
-        <!-- CORONA DORADA BIEN ENCAJADA -->
         <g id="coronaStarr">
           <polygon points="94,48 100,24 112,38 120,18 128,38 140,24 146,48" fill="#ffcc00" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
           <circle cx="120" cy="28" r="3" fill="#ff2a5f"/>
         </g>
-
-        <!-- CUERPO DE LA ESTRELLA -->
         <polygon id="polyEstrella" points="120,42 148,100 212,108 165,152 177,216 120,185 63,216 75,152 28,108 92,100" fill="#68fd58" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
-        
-        <!-- BRILLO 3D EN LA PUNTA SUPERIOR -->
         <polygon points="120,54 136,94 120,88" fill="#ffffff" opacity="0.45"/>
-
-        <!-- OJOS NORMALES (Especial, Superespecial, Épico) -->
         <g id="ojosNormalesStarr">
           <ellipse cx="98" cy="130" rx="9" ry="12" fill="#000"/>
           <circle cx="95" cy="126" r="3.5" fill="#fff"/>
           <ellipse cx="142" cy="130" rx="9" ry="12" fill="#000"/>
           <circle cx="139" cy="126" r="3.5" fill="#fff"/>
         </g>
-
-        <!-- GAFAS DE SOL ÉPICAS (Se activan en Mítico y Legendario) -->
         <g id="gafasStarr" style="display:none;">
           <rect x="74" y="116" width="40" height="24" rx="5" fill="#111" stroke="#000" stroke-width="4"/>
           <rect x="126" y="116" width="40" height="24" rx="5" fill="#111" stroke="#000" stroke-width="4"/>
@@ -293,8 +288,6 @@
           <line x1="80" y1="121" x2="92" y2="134" stroke="#00d2ff" stroke-width="3" opacity="0.8"/>
           <line x1="132" y1="121" x2="144" y2="134" stroke="#00d2ff" stroke-width="3" opacity="0.8"/>
         </g>
-
-        <!-- SONRISA -->
         <path id="bocaStarr" d="M 103 154 Q 120 170 137 154" stroke="#000" stroke-width="7" fill="none" stroke-linecap="round"/>
       </svg>
     </div>
@@ -310,63 +303,12 @@
 </div>
 
 <audio id="reproductorBrawl" loop></audio>
-<script src="brawlers.js?v=20"></script>
-<script src="app.js?v=20"></script>
-<script src="buscador.js?v=20"></script>
-<script src="comparador.js?v=20"></script>
-<script src="minijuegos.js?v=20"></script>
-<script src="starrdrops.js?v=20"></script>
+<script src="brawlers.js?v=21"></script>
+<script src="app.js?v=21"></script>
+<script src="buscador.js?v=21"></script>
+<script src="comparador.js?v=21"></script>
+<script src="minijuegos.js?v=21"></script>
+<script src="starrdrops.js?v=21"></script>
 </body>
 </html>
 
-
-
-<div id="vistaMinijuegos" style="display:none;">
-  <div class="buscador-caja" style="max-width: 650px;">
-    <h2>🧩 BRAWLDLE — ADIVINA EL BRAWLER</h2>
-    <p style="font-size:0.85rem; color:#8fa1d1;">Racha de victorias: <b id="rachaBrawldle" style="color:#68fd58;">0</b> 🔥</p>
-    <div class="input-grupo">
-      <input type="text" id="inputBrawldle" list="listaBrawlersSugerencias" placeholder="Escribe un Brawler...">
-      <datalist id="listaBrawlersSugerencias"></datalist>
-      <button class="btn-accion" style="width:auto;" onclick="probarIntentoBrawldle()">PROBAR</button>
-      <button class="btn-reset" onclick="iniciarBrawldle()">🔄 Nuevo</button>
-    </div>
-    <p id="brawldleMensaje" class="estado-texto"></p>
-    <div id="brawldleFilas"></div>
-  </div>
-
-  <div class="buscador-caja" style="max-width: 650px; margin-top: 25px;">
-    <h2>📈 ¿QUIÉN TIENE MÁS COPAS? (CON TU CUENTA)</h2>
-    <p style="font-size:0.85rem; color:#8fa1d1;">Puntos: <b id="holPuntos" style="color:#ffcc00;">0</b> | Récord: <b id="holRecord" style="color:#68fd58;">0</b></p>
-    <div class="input-grupo">
-      <input type="text" id="tagHigherLower" placeholder="Ej: #GRCCC0UPG" maxlength="15">
-      <button class="btn-accion" style="width:auto;" onclick="cargarCuentaHigherLower()">JUGAR</button>
-    </div>
-    <p id="holEstado" class="estado-texto"></p>
-
-    <div id="holArena" class="hol-arena" style="display:none;">
-      <div class="hol-card">
-        <h3 id="holNom1" style="margin:0; font-size:1.5rem; color:#ffcc00;">---</h3>
-        <div id="holCopas1" style="font-size:1.2rem; margin-top:8px;">🏆 0</div>
-      </div>
-      <div class="hol-card" style="border-color:#ffcc00;">
-        <h3 id="holNom2" style="margin:0; font-size:1.5rem; color:#00d2ff;">---</h3>
-        <div id="holCopas2" style="font-size:1.1rem; margin:8px 0;">❓</div>
-        <div id="holBotones" style="display:flex; gap:8px;">
-          <button class="btn-hol-mas" onclick="responderHoL('mas')">⬆️ MÁS</button>
-          <button class="btn-hol-menos" onclick="responderHoL('menos')">⬇️ MENOS</button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<audio id="reproductorBrawl" loop></audio>
-<script src="brawlers.js?v=6"></script>
-<script src="app.js?v=17"></script>
-<script src="buscador.js?v=17"></script>
-<script src="comparador.js?v=6"></script>
-<script src="minijuegos.js?v=6"></script>
-<script src="starrdrops.js?v=20"></script>
-</body>
-</html>
