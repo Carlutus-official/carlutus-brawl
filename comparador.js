@@ -94,7 +94,7 @@ function descargarFoto1v1() {
   html2canvas(caja, {
     backgroundColor: "#0f1322",
     scale: 2,
-    useCORS: true
+    useCORS: true, allowTaint: true
   }).then(canvas => {
     btn.style.display = "block";
     const enlace = document.createElement("a");
