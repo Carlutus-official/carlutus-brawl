@@ -85,7 +85,6 @@ function actualizarVisualEstrella() {
   document.getElementById("polyEstrella").setAttribute("fill", r.color);
   document.getElementById("instruccionToques").innerText = `👆 ¡TOCA LA PANTALLA! (${toquesActuales} / 4)`;
 
-  // Activar gafas de sol en Mítico (3) y Legendario (4)
   const ojosNormales = document.getElementById("ojosNormalesStarr");
   const gafas = document.getElementById("gafasStarr");
   if (ojosNormales && gafas) {
@@ -100,7 +99,6 @@ function actualizarVisualEstrella() {
   void estrella.offsetWidth;
   estrella.classList.add("sacudida-starr");
 }
-
 
 function clicPantallaStarr() {
   if (starrAbierto) return;
@@ -233,7 +231,6 @@ const aliasEspanolIngles = {
   "THUNDERFROGS": "THUNDER", "THUNDERFROG": "THUNDER"
 };
 
-
 const idsBrawlersExactos = {
   "SHELLY": 16000000, "COLT": 16000001, "BULL": 16000002, "BROCK": 16000003, "RICO": 16000004,
   "SPIKE": 16000005, "BARLEY": 16000006, "JESSIE": 16000007, "NITA": 16000008, "DYNAMIKE": 16000009,
@@ -276,17 +273,14 @@ sincronizarIdsOficialesSupercell();
 function obtenerFotoBrawler(nombre) {
   let clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (aliasEspanolIngles[clave]) clave = aliasEspanolIngles[clave];
-  
   let id = idsBrawlersExactos[clave];
   if (!id && clave.includes("THUNDER")) {
     id = idsBrawlersExactos["THUNDER"] || idsBrawlersExactos["FROGS"] || idsBrawlersExactos["THUNDERFROGS"];
   }
   if (!id) return "";
-  
   const cdn = ["cdn", "brawlify", "com"].join(".");
   return `https://${cdn}/brawlers/borders/${id}.png`;
 }
-
 
 function actualizarVistaStarr() {
   const mEl = document.getElementById("starrMonedas");
