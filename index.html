@@ -318,11 +318,15 @@
 </div>
 
 <audio id="reproductorBrawl" loop></audio>
-<script src="https://cloudflare.com"></script>
+<script>
+  const sH2C = document.createElement("script");
+  sH2C.src = "https://" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  document.head.appendChild(sH2C);
+</script>
 <script src="brawlers.js?v=21"></script>
 <script src="app.js?v=21"></script>
-<script src="buscador.js?v=28"></script>
-<script src="comparador.js?v=28"></script>
+<script src="buscador.js?v=29"></script>
+<script src="comparador.js?v=29"></script>
 <script src="minijuegos.js?v=21"></script>
 <script src="starrdrops.js?v=26"></script>
 </body>
