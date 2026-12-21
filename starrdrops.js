@@ -329,6 +329,8 @@ setTimeout(actualizarVistaStarr, 300);
     if (resp.ok) {
       window.history.replaceState({}, document.title, window.location.pathname);
       abrirPanelDesarrollador();
+    } else {
+      alert("❌ Contraseña incorrecta o DEV_PASS no coincide en Render.");
     }
   } catch (e) {}
 })();
