@@ -273,7 +273,7 @@ function girarBrawler() {
           imgRuleta.onerror = () => { imgRuleta.style.display = "none"; };
         }
 
-        if (cuentaConectada) {
+                if (cuentaConectada) {
           const bReal = (cuentaConectada.brawlers || []).find(x => normalizarNombre(x.name) === normalizarNombre(b.n));
           if (bReal) {
             const gReal = (bReal.gadgets && bReal.gadgets.length > 0) ? bReal.gadgets[Math.floor(Math.random() * bReal.gadgets.length)].name : "No desbloqueado";
@@ -287,11 +287,13 @@ function girarBrawler() {
           }
         } else {
           const r = [...refuerzos].sort(() => 0.5 - Math.random());
-          document.getElementById("gadget").innerText = b.g[Math.floor(Math.random() * b.g.length)];
-          document.getElementById("estelar").innerText = b.s[Math.floor(Math.random() * b.s.length)];
-          document.getElementById("refuerzo1").innerText = r[0];
-          document.getElementById("refuerzo2").innerText = r[1];
-          document.getElementById("hiper").innerText = b.h;
+          const listaG = b.g || ["---"];
+          const listaE = b.e || b.s || ["---"];
+          document.getElementById("gadget").innerText = listaG[Math.floor(Math.random() * listaG.length)];
+          document.getElementById("estelar").innerText = listaE[Math.floor(Math.random() * listaE.length)];
+          document.getElementById("refuerzo1").innerText = r[0] || "---";
+          document.getElementById("refuerzo2").innerText = r[1] || "---";
+          document.getElementById("hiper").innerText = b.h || "Sin Hipercarga";
         }
 
         if (document.getElementById("chkNoRepetir").checked) {
