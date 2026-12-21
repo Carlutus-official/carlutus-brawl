@@ -125,3 +125,29 @@ function enviarCuentaARuleta() {
     cambiarVista("ruleta");
   }
 }
+
+function copiarPerfilAlPortapapeles() {
+  const nombre = document.getElementById("perfilNombre").innerText;
+  const tag = document.getElementById("perfilTag").innerText;
+  const club = document.getElementById("perfilClub").innerText;
+  const copas = document.getElementById("perfilTrofeos").innerText;
+  const maxCopas = document.getElementById("perfilMaxTrofeos").innerText;
+  const v3 = document.getElementById("stat3v3").innerText;
+  const solo = document.getElementById("statSolo").innerText;
+  const duo = document.getElementById("statDuo").innerText;
+  const brawlers = document.getElementById("statBrawlers").innerText;
+  const prestigio = document.getElementById("statPrestigio").innerText;
+
+  const texto = `🔍 PERFIL BRAWL STARS - CARLUTUS BRAWL (@Carlutus)\n` +
+    `👤 ${nombre} (${tag})\n` +
+    `${club}\n` +
+    `🏆 Trofeos: ${copas} (Máx: ${maxCopas})\n` +
+    `⚔️ 3v3: ${v3} | 💀 Solo: ${solo} | 👥 Dúo: ${duo}\n` +
+    `⭐ Brawlers: ${brawlers} | ✨ Prestigios (+1000): ${prestigio}`;
+
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = document.getElementById("btnCopiarPerfil");
+    btn.innerText = "✅ ¡Perfil copiado al portapapeles!";
+    setTimeout(() => { btn.innerText = "📋 Copiar Estadísticas del Jugador"; }, 2000);
+  });
+}
