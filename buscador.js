@@ -105,7 +105,7 @@ function mostrarPerfil(j) {
 
   const brawlersOrdenados = [...(j.brawlers || [])].sort((a, b) => b.trophies - a.trophies);
   document.getElementById("gridBrawlersJugador").innerHTML = brawlersOrdenados.map(b => {
-    const fotoUrl = b.id ? `https://${cdnIcons}/brawlers/borders/${b.id}.png` : "";
+    const fotoUrl = b.id ? `https://${cdnIcons}/brawlers/borderless/${b.id}.png` : "";
     return `
       <div class="brawler-mini" style="${b.highestTrophies >= 1000 ? 'border-color:#d850ff; box-shadow: 0 0 10px rgba(216,80,255,0.4);' : ''}">
         ${fotoUrl ? `<img src="${fotoUrl}" alt="${b.name}" style="width:52px; height:52px; border-radius:10px; border:2px solid #000; margin-bottom:4px;" onerror="this.style.display='none'">` : ""}
