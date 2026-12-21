@@ -136,7 +136,7 @@ function descargarFotoPerfil() {
   html2canvas(tarjeta, {
     backgroundColor: "#161d33",
     scale: 2,
-    useCORS: true
+    useCORS: true, allowTaint: true
   }).then(canvas => {
     btn.style.display = "block";
     const enlace = document.createElement("a");
