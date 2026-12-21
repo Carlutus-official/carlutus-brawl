@@ -14,7 +14,8 @@ const rarezasStarr = [
   { nombre: "SUPERESPECIAL", color: "#5ab3ff", probSubir: 0.45 },
   { nombre: "ÉPICO", color: "#d850ff", probSubir: 0.35 },
   { nombre: "MÍTICO", color: "#fe5e72", probSubir: 0.25 },
-  { nombre: "LEGENDARIO", color: "#fff11e", probSubir: 0 }
+  { nombre: "LEGENDARIO", color: "#fff11e", probSubir: 0.12 },
+  { nombre: "ULTRA", color: "#ff7b00", probSubir: 0 }
 ];
 
 const tablaRecursosStarr = [
@@ -22,8 +23,10 @@ const tablaRecursosStarr = [
   { monedas: 25, creditos: 15 },
   { monedas: 50, creditos: 30 },
   { monedas: 100, creditos: 70 },
-  { monedas: 200, creditos: 100 }
+  { monedas: 200, creditos: 100 },
+  { monedas: 500, creditos: 250 }
 ];
+
 
 function guardarProgresoStarr() {
   localStorage.setItem("carlutusStarr", JSON.stringify(starrEstado));
@@ -80,9 +83,19 @@ function actualizarVisualEstrella() {
   const r = rarezasStarr[rarezaIdx];
   const titulo = document.getElementById("tituloRarezaStarr");
   titulo.innerText = r.nombre;
-  titulo.style.color = r.color;
 
-  document.getElementById("polyEstrella").setAttribute("fill", r.color);
+  if (rarezaIdx === 5) {
+    titulo.style.background = "linear-gradient(90deg, #ff2a5f, #ffcc00, #68fd58, #00d2ff)";
+    titulo.style.webkitBackgroundClip = "text";
+    titulo.style.webkitTextFillColor = "transparent";
+    document.getElementById("polyEstrella").setAttribute("fill", "url(#arcoirisUltra)");
+  } else {
+    titulo.style.background = "none";
+    titulo.style.webkitTextFillColor = r.color;
+    titulo.style.color = r.color;
+    document.getElementById("polyEstrella").setAttribute("fill", r.color);
+  }
+
   document.getElementById("instruccionToques").innerText = `👆 ¡TOCA LA PANTALLA! (${toquesActuales} / 4)`;
 
   const ojosNormales = document.getElementById("ojosNormalesStarr");
@@ -94,18 +107,19 @@ function actualizarVisualEstrella() {
   }
 
   const estrella = document.getElementById("estrellaGigante");
-  estrella.style.filter = `drop-shadow(0 0 28px ${r.color})`;
+  estrella.style.filter = `drop-shadow(0 0 32px ${r.color})`;
   estrella.classList.remove("sacudida-starr");
   void estrella.offsetWidth;
   estrella.classList.add("sacudida-starr");
 }
+
 
 function clicPantallaStarr() {
   if (starrAbierto) return;
   toquesActuales++;
 
   if (toquesActuales <= 4) {
-    if (Math.random() < rarezasStarr[rarezaIdx].probSubir && rarezaIdx < 4) {
+    if (Math.random() < rarezasStarr[rarezaIdx].probSubir && rarezaIdx < 5) {
       rarezaIdx++;
       if (typeof tocarSonido === "function") tocarSonido("ganar");
     } else {
@@ -142,6 +156,9 @@ function elegirBrawlerPorReglas(nivelRareza) {
   } else if (nivelRareza === 4) {
     if (tirada < 0.16) calidadObjetivo = "Mítico";
     else if (tirada < 0.22) calidadObjetivo = "Legendario";
+  } else if (nivelRareza === 5) {
+    if (tirada < 0.40) calidadObjetivo = "Ultra";
+    else if (tirada < 0.60) calidadObjetivo = "Legendario";
   }
 
   if (!calidadObjetivo) return null;
