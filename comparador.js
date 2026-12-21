@@ -85,19 +85,24 @@ function renderizarDuelo(j1, j2) {
   else ganadorEl.innerText = "🤝 EMPATE TÉCNICO";
 }
 
-function copiarDueloAlPortapapeles() {
-  const j1 = document.getElementById("nomJ1").innerText;
-  const j2 = document.getElementById("nomJ2").innerText;
-  const p1 = document.getElementById("ptsJ1").innerText;
-  const p2 = document.getElementById("ptsJ2").innerText;
-  const ganador = document.getElementById("textoGanador1v1").innerText;
+function descargarFoto1v1() {
+  const caja = document.getElementById("resultadoComparador");
+  const btn = document.getElementById("btnCopiar1v1");
+  if (!caja || typeof html2canvas === "undefined") return;
 
-  const texto = `⚔️ DUELO 1v1 - CARLUTUS BRAWL (@Carlutus)\n` +
-    `👤 ${j1} (${p1}) 🆚 ${j2} (${p2})\n` +
-    `🏆 Resultado: ${ganador}\n` +
-    `🌐 https://onrender.com`;
-
-  if (typeof compartirResultadoBrawl === "function") {
-    compartirResultadoBrawl("Duelo 1v1 - Carlutus Brawl", texto);
-  }
+  btn.style.display = "none";
+  html2canvas(caja, {
+    backgroundColor: "#0f1322",
+    scale: 2,
+    useCORS: true
+  }).then(canvas => {
+    btn.style.display = "block";
+    const enlace = document.createElement("a");
+    enlace.download = "duelo-1v1-carlutus-brawl.png";
+    enlace.href = canvas.toDataURL("image/png");
+    enlace.click();
+  }).catch(() => {
+    btn.style.display = "block";
+    alert("⚠️ No se pudo generar la imagen en este navegador.");
+  });
 }
