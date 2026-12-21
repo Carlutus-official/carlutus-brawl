@@ -296,7 +296,7 @@ function obtenerFotoBrawler(nombre) {
   }
   if (!id) return "";
   const cdn = ["cdn", "brawlify", "com"].join(".");
-  return `https://${cdn}/brawlers/borders/${id}.png`;
+  return `https://${cdn}/brawlers/borderless/${id}.png`;
 }
 
 function actualizarVistaStarr() {
