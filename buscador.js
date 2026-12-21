@@ -139,15 +139,41 @@ function copiarPerfilAlPortapapeles() {
   const prestigio = document.getElementById("statPrestigio").innerText;
 
   const texto = `🔍 PERFIL BRAWL STARS - CARLUTUS BRAWL (@Carlutus)\n` +
-    `👤 ${nombre} (${tag})\n` +
-    `${club}\n` +
+    `👤 ${nombre} (${tag})\n${club}\n` +
     `🏆 Trofeos: ${copas} (Máx: ${maxCopas})\n` +
     `⚔️ 3v3: ${v3} | 💀 Solo: ${solo} | 👥 Dúo: ${duo}\n` +
-    `⭐ Brawlers: ${brawlers} | ✨ Prestigios (+1000): ${prestigio}`;
+    `⭐ Brawlers: ${brawlers} | ✨ Prestigios (+1000): ${prestigio}\n` +
+    `🌐 https://onrender.com`;
 
-  navigator.clipboard.writeText(texto).then(() => {
-    const btn = document.getElementById("btnCopiarPerfil");
-    btn.innerText = "✅ ¡Perfil copiado al portapapeles!";
-    setTimeout(() => { btn.innerText = "📋 Copiar Estadísticas del Jugador"; }, 2000);
-  });
+  compartirResultadoBrawl("Perfil de " + nombre, texto);
+}
+
+function compartirResultadoBrawl(titulo, texto) {
+  if (navigator.share) {
+    navigator.share({ title: titulo, text: texto }).catch(() => {});
+    return;
+  }
+
+  let modal = document.getElementById("modalCompartirBrawl");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.id = "modalCompartirBrawl";
+    modal.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.85); display:flex; align-items:center; justify-content:center; z-index:9999; padding:15px;";
+    modal.innerHTML = `
+      <div style="background:#161d33; border:3px solid #00d2ff; border-radius:18px; padding:20px; max-width:420px; width:100%; text-align:center; box-shadow:0 10px 30px #000;">
+        <h3 style="color:#ffcc00; margin-top:0;">📤 COMPARTIR RESULTADO</h3>
+        <textarea id="textoModalCompartir" readonly rows="7" style="width:100%; box-sizing:border-box; background:#0b0f1d; color:#fff; border:2px solid #3b425c; border-radius:10px; padding:10px; font-family:inherit; font-size:0.9rem; resize:none;"></textarea>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <a id="btnWhatsAppShare" target="_blank" style="flex:1; background:#25D366; color:#000; text-decoration:none; font-weight:bold; padding:10px; border-radius:10px; border:2px solid #000;">💬 WhatsApp</a>
+          <button onclick="document.getElementById('modalCompartirBrawl').style.display='none'" style="flex:1; background:#ff3b3b; color:#fff; font-weight:bold; padding:10px; border-radius:10px; border:2px solid #000; cursor:pointer;">✖ Cerrar</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  }
+
+  document.getElementById("textoModalCompartir").value = texto;
+  document.getElementById("btnWhatsAppShare").href = `https://whatsapp.com{encodeURIComponent(texto)}`;
+  modal.style.display = "flex";
+  document.getElementById("textoModalCompartir").select();
 }
