@@ -85,11 +85,22 @@ function actualizarVisualEstrella() {
   document.getElementById("polyEstrella").setAttribute("fill", r.color);
   document.getElementById("instruccionToques").innerText = `👆 ¡TOCA LA PANTALLA! (${toquesActuales} / 4)`;
 
+  // Activar gafas de sol en Mítico (3) y Legendario (4)
+  const ojosNormales = document.getElementById("ojosNormalesStarr");
+  const gafas = document.getElementById("gafasStarr");
+  if (ojosNormales && gafas) {
+    const esAlta = rarezaIdx >= 3;
+    ojosNormales.style.display = esAlta ? "none" : "block";
+    gafas.style.display = esAlta ? "block" : "none";
+  }
+
   const estrella = document.getElementById("estrellaGigante");
+  estrella.style.filter = `drop-shadow(0 0 28px ${r.color})`;
   estrella.classList.remove("sacudida-starr");
   void estrella.offsetWidth;
   estrella.classList.add("sacudida-starr");
 }
+
 
 function clicPantallaStarr() {
   if (starrAbierto) return;
