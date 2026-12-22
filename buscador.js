@@ -193,7 +193,7 @@ async function cargarBattleLogJugador(tagLimpio) {
       const b = item.battle || {};
       const ev = item.event || {};
       const modoRaw = ev.mode || b.mode || "unknown";
-      const modoTexto = nombresModosEs[modoRaw] || `✨ Especiales (${modoRaw})`;
+      const modoTexto = nombresModosEs[modoRaw] || "✨ Especiales";
       const mapaTexto = ev.map || "Mapa de evento";
 
       let resTexto = "PARTIDA";
@@ -233,6 +233,12 @@ async function cargarBattleLogJugador(tagLimpio) {
           <div>
             <div style="font-size:0.95rem; font-weight:bold; color:#fff;">${modoTexto} ${mvpHtml}</div>
             <div style="font-size:0.8rem; color:#8fa1d1; margin-top:2px;">🗺️ ${mapaTexto}</div>
+            ${(() => {
+              const todosJug = [...(b.teams ? b.teams.flat() : []), ...(b.players || [])];
+              const yo = todosJug.find(p => p.tag && p.tag.replace("#", "") === tagLimpio);
+              return yo && yo.brawler ? `<div style="font-size:0.78rem; color:#ffcc00; margin-top:3px;">🥊 ${yo.brawler.name} (Fuerza ${yo.brawler.power})</div>` : "";
+            })()}
+
           </div>
           <div style="text-align:right; flex-shrink:0;">
             <div style="font-size:0.9rem; font-weight:bold; color:${colorTexto};">${resTexto}</div>
