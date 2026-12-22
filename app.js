@@ -367,3 +367,21 @@ document.fonts.ready.then(() => {
   recalcularCalidadesDisponibles();
   if (calidadSeleccionada) actualizarRuletaBrawlers();
 });
+
+async function actualizarSubsYouTube() {
+  const el = document.getElementById("textoSubsYt");
+  if (!el) return;
+  try {
+    const resp = await fetch("/api/subs");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    if (data && data.subs && data.subs !== "---") {
+      el.innerText = data.subs.toUpperCase();
+    } else {
+      el.innerText = "EN DIRECTO";
+    }
+  } catch (e) {}
+}
+
+actualizarSubsYouTube();
+setInterval(actualizarSubsYouTube, 15000);
