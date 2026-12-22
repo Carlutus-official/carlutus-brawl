@@ -21,30 +21,38 @@ function obtenerEstadoMisiones() {
   const ahora = Date.now();
   let datos = JSON.parse(localStorage.getItem("carlutusMisiones") || "null");
 
-  const baseUnicas = {
-    u_tag: { prog: 0, ok: false }, u_foto: { prog: 0, ok: false }, u_leg: { prog: 0, ok: false },
-    u_oro1: { prog: 0, ok: false }, u_mitico2: { prog: 0, ok: false }
-  };
-  const baseCiclo = {
-    c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false },
-    c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false }, c_xp300: { prog: 0, ok: false }
+  const crearBase = (listaDef) => {
+    const obj = {};
+    listaDef.forEach(m => { obj[m.id] = { prog: 0, ok: false, revelada: false }; });
+    return obj;
   };
 
   if (!datos) {
-    datos = { unicas: baseUnicas, cicloInicio: ahora, ciclo: baseCiclo };
-    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
+    datos = {
+      unicas: crearBase(MISIONES_UNICAS_DEF),
+      cicloInicio: ahora,
+      ciclo: crearBase(MISIONES_3DIAS_DEF)
+    };
   } else {
-    Object.keys(baseUnicas).forEach(k => { if (!datos.unicas[k]) datos.unicas[k] = baseUnicas[k]; });
-    if (ahora - datos.cicloInicio >= TRES_DIAS_MS) {
+    if (!datos.unicas) datos.unicas = {};
+    MISIONES_UNICAS_DEF.forEach(m => {
+      if (!datos.unicas[m.id]) datos.unicas[m.id] = { prog: 0, ok: false, revelada: false };
+    });
+
+    if (!datos.ciclo || ahora - datos.cicloInicio >= TRES_DIAS_MS) {
       datos.cicloInicio = ahora;
-      datos.ciclo = baseCiclo;
+      datos.ciclo = crearBase(MISIONES_3DIAS_DEF);
     } else {
-      Object.keys(baseCiclo).forEach(k => { if (!datos.ciclo[k]) datos.ciclo[k] = baseCiclo[k]; });
+      MISIONES_3DIAS_DEF.forEach(m => {
+        if (!datos.ciclo[m.id]) datos.ciclo[m.id] = { prog: 0, ok: false, revelada: false };
+      });
     }
-    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
   }
+
+  localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
   return datos;
 }
+
 
 function registrarProgresoMision(id, cantidad = 1, esValorMaximo = false) {
   const datos = obtenerEstadoMisiones();
