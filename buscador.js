@@ -223,9 +223,18 @@ const nombresMapasEs = {
 async function cargarBattleLogJugador(tagLimpio) {
   const cont = document.getElementById("listaBattleLog");
   const tit = document.getElementById("tituloBattleLog");
-  if (tit) tit.style.display = "block";
+  const resJugador = document.getElementById("resultadoJugador");
   if (!cont) return;
+
+  // Asegurar que tanto el título como las partidas viven dentro de resultadoJugador
+  if (resJugador && tit && tit.parentElement !== resJugador) {
+    resJugador.appendChild(tit);
+    resJugador.appendChild(cont);
+  }
+
+  if (tit) tit.style.display = "block";
   cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">⏳ Cargando últimas 24 partidas...</div>`;
+
 
   try {
     const resp = await fetch(`/api/battlelog/${encodeURIComponent(tagLimpio)}`);
