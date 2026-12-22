@@ -1,254 +1,208 @@
-const MISIONES_UNICAS_DEF = [
-  { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
-  { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
-  { id: "u_leg", texto: "🌟 Compra 1 Starr Drop Legendario", meta: 1, premio: { creditos: 25, monedas: 100 }, descPremio: "25 Tickets 🎟️ y 100 Monedas 🪙" },
-  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (775 XP)", meta: 775, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
-  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (2.400 XP)", meta: 2400, premio: { monedas: 1000 }, descPremio: "1 Starr Drop Legendario 🌟 (1.000 🪙)" }
+const RANGOS_MAESTRIA = [
+  { nombre: "BRONCE I", minXp: 0, color: "#cd7f32", icono: "🥉", premio: null },
+  { nombre: "BRONCE II", minXp: 100, color: "#cd7f32", icono: "🥉", premio: { monedas: 50 }, desc: "50 Monedas 🪙" },
+  { nombre: "BRONCE III", minXp: 200, color: "#cd7f32", icono: "🥉", premio: { monedas: 80 }, desc: "80 Monedas 🪙" },
+
+  { nombre: "PLATA I", minXp: 325, color: "#c0c0c0", icono: "🥈", premio: { drops: 1 }, desc: "1 Starr Drop 🎁" },
+  { nombre: "PLATA II", minXp: 450, color: "#c0c0c0", icono: "🥈", premio: { monedas: 120 }, desc: "120 Monedas 🪙" },
+  { nombre: "PLATA III", minXp: 600, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, creditos: 20 }, desc: "1 Starr Drop 🎁 y 20 Tickets 🎟️" },
+
+  { nombre: "ORO I", minXp: 775, color: "#ffcc00", icono: "🥇", premio: { drops: 1, monedas: 100 }, desc: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
+  { nombre: "ORO II", minXp: 950, color: "#ffcc00", icono: "🥇", premio: { creditos: 35 }, desc: "35 Tickets 🎟️" },
+  { nombre: "ORO III", minXp: 1150, color: "#ffcc00", icono: "🥇", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+
+  { nombre: "DIAMANTE I", minXp: 1375, color: "#00d2ff", icono: "💎", premio: { monedas: 180 }, desc: "180 Monedas 🪙" },
+  { nombre: "DIAMANTE II", minXp: 1600, color: "#00d2ff", icono: "💎", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+  { nombre: "DIAMANTE III", minXp: 1850, color: "#00d2ff", icono: "💎", premio: { drops: 2, creditos: 50 }, desc: "2 Starr Drops 🎁 y 50 Tickets 🎟️" },
+
+  { nombre: "MÍTICO I", minXp: 2125, color: "#fe5e72", icono: "🔮", premio: { monedas: 250 }, desc: "250 Monedas 🪙" },
+  { nombre: "MÍTICO II", minXp: 2400, color: "#fe5e72", icono: "🔮", premio: { drops: 2, creditos: 60 }, desc: "2 Starr Drops 🎁 y 60 Tickets 🎟️" },
+  { nombre: "MÍTICO III", minXp: 2700, color: "#fe5e72", icono: "🔮", premio: { drops: 3 }, desc: "3 Starr Drops 🎁" },
+
+  { nombre: "LEGENDARIO I", minXp: 3050, color: "#fff11e", icono: "🌟", premio: { creditos: 90, monedas: 300 }, desc: "90 Tickets 🎟️ y 300 Monedas 🪙" },
+  { nombre: "LEGENDARIO II", minXp: 3450, color: "#fff11e", icono: "🌟", premio: { drops: 3, creditos: 100 }, desc: "3 Starr Drops 🎁 y 100 Tickets 🎟️" },
+  { nombre: "LEGENDARIO III", minXp: 3900, color: "#fff11e", icono: "🌟", premio: { legendario: 1 }, desc: "1 Starr Drop Legendario 🌟" },
+
+  { nombre: "MAESTRO", minXp: 5000, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 200 }, desc: "2 Starr Drops Legendarios 🌟 y 200 Tickets 🎟️" }
 ];
 
-const MISIONES_3DIAS_DEF = [
-  { id: "c_brawldle", texto: "🧩 Acierta en 3 intentos o menos en Brawldle", meta: 1, premio: { monedas: 100 }, descPremio: "100 Monedas 🪙" },
-  { id: "c_abrir5", texto: "🎁 Abre 5 Starr Drops", meta: 5, premio: { creditos: 25 }, descPremio: "25 Tickets 🎟️" },
-  { id: "c_racha7", texto: "📈 Consigue una racha de 7 en ¿Quién tiene más copas?", meta: 7, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
-  { id: "c_comprar4", texto: "🛒 Compra 4 Starr Drops normales", meta: 4, premio: { monedas: 75 }, descPremio: "75 Monedas 🪙" },
-  { id: "c_xp300", texto: "🎖️ Consigue 300 puntos de Maestría (XP)", meta: 300, premio: { drops: 1, monedas: 100 }, descPremio: "1 Starr Drop 🎁 y 100 Monedas 🪙" }
-];
+const XP_POR_RAREZA_DROP = new Array(10, 15, 25, 35, 50, 80);
 
-const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
-
-function obtenerEstadoMisiones() {
-  const ahora = Date.now();
-  let datos = JSON.parse(localStorage.getItem("carlutusMisiones") || "null");
-
-  const baseUnicas = {
-    u_tag: { prog: 0, ok: false }, u_foto: { prog: 0, ok: false }, u_leg: { prog: 0, ok: false },
-    u_oro1: { prog: 0, ok: false }, u_mitico2: { prog: 0, ok: false }
-  };
-  const baseCiclo = {
-    c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false },
-    c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false }, c_xp300: { prog: 0, ok: false }
-  };
-
-  if (!datos) {
-    datos = { unicas: baseUnicas, cicloInicio: ahora, ciclo: baseCiclo };
-    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-  } else {
-    Object.keys(baseUnicas).forEach(k => { if (!datos.unicas[k]) datos.unicas[k] = baseUnicas[k]; });
-    if (ahora - datos.cicloInicio >= TRES_DIAS_MS) {
-      datos.cicloInicio = ahora;
-      datos.ciclo = baseCiclo;
-    } else {
-      Object.keys(baseCiclo).forEach(k => { if (!datos.ciclo[k]) datos.ciclo[k] = baseCiclo[k]; });
-    }
-    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-  }
-  return datos;
+function obtenerDatosMaestria() {
+  return JSON.parse(localStorage.getItem("carlutusMaestria") || "null") || { xp: 0, nivelIdx: 0 };
 }
 
-function registrarProgresoMision(id, cantidad = 1, esValorMaximo = false) {
-  const datos = obtenerEstadoMisiones();
-  let modificado = false;
+function ganarXpMaestria(cantidad, motivo = "") {
+  if (!cantidad || cantidad <= 0) return;
+  const estado = obtenerDatosMaestria();
+  estado.xp += cantidad;
 
-  if (datos.unicas[id] && !datos.unicas[id].ok) {
-    const def = MISIONES_UNICAS_DEF.find(m => m.id === id);
-    datos.unicas[id].prog = esValorMaximo ? Math.max(datos.unicas[id].prog, cantidad) : datos.unicas[id].prog + cantidad;
-    if (datos.unicas[id].prog > def.meta) datos.unicas[id].prog = def.meta;
-    modificado = true;
+  let nuevoIdx = estado.nivelIdx;
+  const rangosDesbloqueados = [];
+
+  while (nuevoIdx + 1 < RANGOS_MAESTRIA.length && estado.xp >= RANGOS_MAESTRIA[nuevoIdx + 1].minXp) {
+    nuevoIdx++;
+    rangosDesbloqueados.push(RANGOS_MAESTRIA[nuevoIdx]);
   }
 
-  if (datos.ciclo[id] && !datos.ciclo[id].ok) {
-    const def = MISIONES_3DIAS_DEF.find(m => m.id === id);
-    datos.ciclo[id].prog = esValorMaximo ? Math.max(datos.ciclo[id].prog, cantidad) : datos.ciclo[id].prog + cantidad;
-    if (datos.ciclo[id].prog > def.meta) datos.ciclo[id].prog = def.meta;
-    modificado = true;
-  }
+  estado.nivelIdx = nuevoIdx;
+  localStorage.setItem("carlutusMaestria", JSON.stringify(estado));
+  renderizarBarraMaestria(motivo ? `+${cantidad} XP (${motivo})` : `+${cantidad} XP`);
 
-  if (modificado) {
-    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-    renderizarMisiones();
+  if (rangosDesbloqueados.length > 0) {
+    entregarPremiosRangos(rangosDesbloqueados);
   }
 }
 
-function reclamarMision(tipo, id) {
-  const datos = obtenerEstadoMisiones();
-  const obj = datos[tipo][id];
-  const def = (tipo === "unicas" ? MISIONES_UNICAS_DEF : MISIONES_3DIAS_DEF).find(m => m.id === id);
+function entregarPremiosRangos(listaRangos) {
+  let totalDrops = 0;
+  let totalMonedas = 0;
+  let totalTickets = 0;
 
-  if (!obj || obj.ok || obj.prog < def.meta) return;
+  listaRangos.forEach(r => {
+    if (!r.premio) return;
+    if (r.premio.drops) totalDrops += r.premio.drops;
+    if (r.premio.monedas) totalMonedas += r.premio.monedas;
+    if (r.premio.creditos) totalTickets += r.premio.creditos;
+    if (r.premio.legendario) totalMonedas += (r.premio.legendario * 1000);
+  });
 
-  obj.ok = true;
-  localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-
-  if (typeof starrEstado !== "undefined" && typeof guardarProgresoStarr === "function") {
-    if (def.premio.drops) starrEstado.drops = (starrEstado.drops || 0) + def.premio.drops;
-    if (def.premio.monedas) starrEstado.monedas = (starrEstado.monedas || 0) + def.premio.monedas;
-    if (def.premio.creditos) starrEstado.creditos = (starrEstado.creditos || 0) + def.premio.creditos;
-    guardarProgresoStarr();
+  if (typeof starrEstado !== "undefined") {
+    starrEstado.drops = (starrEstado.drops || 0) + totalDrops;
+    starrEstado.monedas = (starrEstado.monedas || 0) + totalMonedas;
+    starrEstado.creditos = (starrEstado.creditos || 0) + totalTickets;
+    localStorage.setItem("carlutusStarr", JSON.stringify(starrEstado));
+    if (typeof actualizarVistaStarr === "function") actualizarVistaStarr();
   }
+
+  const ultimoRango = listaRangos[listaRangos.length - 1];
+  const resumenPremios = [];
+  if (totalDrops > 0) resumenPremios.push(`${totalDrops} Starr Drop${totalDrops > 1 ? 's' : ''} 🎁`);
+  if (totalMonedas > 0) resumenPremios.push(`${totalMonedas} Monedas 🪙`);
+  if (totalTickets > 0) resumenPremios.push(`${totalTickets} Tickets 🎟️`);
 
   const pantalla = document.getElementById("pantallaStarr");
-  if (pantalla) {
+  if (pantalla && resumenPremios.length > 0) {
     if (typeof starrAbierto !== "undefined") starrAbierto = true;
     pantalla.style.display = "flex";
     document.getElementById("estrellaGigante").style.display = "none";
     document.getElementById("instruccionToques").style.display = "none";
-    document.getElementById("tituloRarezaStarr").innerText = "¡MISIÓN COMPLETADA!";
-    document.getElementById("tituloRarezaStarr").style.color = "#68fd58";
+    document.getElementById("tituloRarezaStarr").innerText = `¡RANGO ${ultimoRango.nombre}!`;
+    document.getElementById("tituloRarezaStarr").style.color = ultimoRango.color;
 
     const cajaFull = document.getElementById("cajaPremioFull");
     cajaFull.style.display = "block";
-    cajaFull.style.borderColor = "#68fd58";
-
-    let icono = "🎁";
-    if (def.premio.monedas && def.premio.creditos) icono = "🎟️🪙";
-    else if (def.premio.monedas) icono = "🪙";
-    else if (def.premio.creditos) icono = "🎟️";
-
-    document.getElementById("iconoPremioFull").innerText = icono;
-    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
+    cajaFull.style.borderColor = ultimoRango.color;
+    document.getElementById("iconoPremioFull").innerText = ultimoRango.icono;
+    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡SUBISTE DE LIGA!</span><br><span style="color:#ffcc00; font-size:1.9rem;">+${resumenPremios.join(" + ")}</span>`;
   }
 
   if (typeof tocarSonido === "function") tocarSonido("ganar");
-  renderizarMisiones();
 }
 
-function revelarCartaMision(tipo, id) {
-  const datos = obtenerEstadoMisiones();
-  if (!datos[tipo] || !datos[tipo][id]) return;
-  if (datos[tipo][id].revelada) return;
+function renderizarBarraMaestria(avisoXp = "") {
+  const caja = document.getElementById("barraMaestriaGlobal");
+  if (!caja) return;
 
-  const cartaEl = document.getElementById(`carta-${tipo}-${id}`);
-  if (cartaEl) cartaEl.classList.add("revelada");
-  if (typeof tocarSonido === "function") tocarSonido("ganar");
+  const estado = obtenerDatosMaestria();
+  const actual = RANGOS_MAESTRIA[estado.nivelIdx] || RANGOS_MAESTRIA[0];
+  const siguiente = RANGOS_MAESTRIA[estado.nivelIdx + 1];
 
-  datos[tipo][id].revelada = true;
-  localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-  setTimeout(renderizarMisiones, 650);
-}
+  let porcentaje = 100;
+  let textoProgreso = `${estado.xp} XP (RANGO MÁXIMO)`;
 
-function renderizarMisiones() {
-  const contUnicas = document.getElementById("listaMisionesUnicas");
-  const contCiclo = document.getElementById("listaMisiones3Dias");
-  const tiempoEl = document.getElementById("tiempoReinicioMisiones");
-  if (!contUnicas || !contCiclo) return;
+  if (siguiente) {
+    const tramoTotal = siguiente.minXp - actual.minXp;
+    const tramoHecho = estado.xp - actual.minXp;
+    porcentaje = Math.min(100, Math.max(0, Math.round((tramoHecho / tramoTotal) * 100)));
+    textoProgreso = `${estado.xp} / ${siguiente.minXp} XP`;
+  }
 
-  const datos = obtenerEstadoMisiones();
-  const restanteMs = Math.max(0, TRES_DIAS_MS - (Date.now() - datos.cicloInicio));
-  const dias = Math.floor(restanteMs / (1000 * 60 * 60 * 24));
-  const horas = Math.floor((restanteMs / (1000 * 60 * 60)) % 24);
-  if (tiempoEl) tiempoEl.innerText = `⏳ Se reinician en: ${dias}d ${horas}h`;
+  const esMaestro = estado.nivelIdx === RANGOS_MAESTRIA.length - 1;
+  caja.style.borderColor = actual.color;
+  caja.style.boxShadow = esMaestro ? "0 0 18px rgba(216, 80, 255, 0.7)" : "0 4px 12px rgba(0,0,0,0.6)";
 
-  const pintarFila = (def, estado, tipo) => {
-    const listo = estado.prog >= def.meta;
-    const estaRevelada = Boolean(estado.revelada || estado.prog > 0 || estado.ok);
-
-    let botonHtml = `<span style="color:#8fa1d1; font-size:0.85rem;">${estado.prog} / ${def.meta}</span>`;
-    if (estado.ok) {
-      botonHtml = `<span style="color:#68fd58; font-weight:bold;">✅ RECLAMADO</span>`;
-    } else if (listo) {
-      botonHtml = `<button onclick="reclamarMision('${tipo}', '${def.id}')" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:5px 10px; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000;">🎁 RECLAMAR</button>`;
-    }
-
-    const colorBordeDorso = estado.ok ? "#333" : (listo ? "#68fd58" : "#2a3559");
-
-    return `
-      <div id="carta-${tipo}-${def.id}" class="mision-flip-wrap ${estaRevelada ? 'revelada' : ''}">
-        <div class="mision-flip-inner">
-          <div class="mision-cara-frente" onclick="revelarCartaMision('${tipo}', '${def.id}')">
-            🎁 ¡NUEVA MISIÓN! — TOCA PARA REVELAR ❓
-          </div>
-          <div class="mision-cara-dorso" style="border-color:${colorBordeDorso}; opacity:${estado.ok ? '0.6' : '1'};">
-            <div>
-              <div style="font-size:0.95rem; color:#fff;">${def.texto}</div>
-              <div style="font-size:0.8rem; color:#ffcc00; margin-top:3px;">Recompensa: <b>${def.descPremio}</b></div>
-            </div>
-            <div style="flex-shrink:0;">${botonHtml}</div>
-          </div>
-        </div>
+  caja.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:1.5rem;">${actual.icono}</span>
+        <span style="color:${actual.color}; font-weight:bold; font-size:1.05rem; letter-spacing:0.5px;">${actual.nombre}</span>
+        ${avisoXp ? `<span style="background:#68fd58; color:#000; font-size:0.75rem; font-weight:bold; padding:2px 7px; border-radius:6px;">${avisoXp}</span>` : ""}
       </div>
-    `;
-  };
-
-  contUnicas.innerHTML = MISIONES_UNICAS_DEF.map(d => pintarFila(d, datos.unicas[d.id], "unicas")).join("");
-  contCiclo.innerHTML = MISIONES_3DIAS_DEF.map(d => pintarFila(d, datos.ciclo[d.id], "ciclo")).join("");
+      <span style="color:#ccc; font-size:0.85rem; font-weight:bold;">${textoProgreso}</span>
+    </div>
+    <div style="width:100%; height:10px; background:#0b0f1d; border-radius:6px; overflow:hidden; border:1.5px solid #000;">
+      <div style="width:${porcentaje}%; height:100%; background:${esMaestro ? 'linear-gradient(90deg, #ff2a5f, #ffcc00, #68fd58, #00d2ff)' : actual.color}; transition:width 0.4s ease;"></div>
+    </div>
+  `;
 }
 
-function devResetMisiones() {
-  localStorage.removeItem("carlutusMisiones");
-  renderizarMisiones();
-  alert("✅ Todas las misiones se han reiniciado y vuelto a envolver como regalos.");
+function devDarXpMaestria(cantidad = 500) {
+  ganarXpMaestria(cantidad, "Panel Dev");
 }
 
-setTimeout(renderizarMisiones, 400);
+function devResetMaestria() {
+  localStorage.removeItem("carlutusMaestria");
+  renderizarBarraMaestria();
+  alert("✅ Rango de Maestría reiniciado a Bronce I (0 XP).");
+}
+
+setTimeout(renderizarBarraMaestria, 350);
 
 window.addEventListener("load", () => {
-  if (typeof mostrarPerfil === "function") {
-    const orig = mostrarPerfil;
-    mostrarPerfil = function(j) { registrarProgresoMision("u_tag", 1); return orig.apply(this, arguments); };
-  }
-  if (typeof descargarFotoPerfil === "function") {
-    const orig = descargarFotoPerfil;
-    descargarFotoPerfil = function() { registrarProgresoMision("u_foto", 1); return orig.apply(this, arguments); };
-  }
-  if (typeof intentarAbrirStarrDrop === "function") {
-    const orig = intentarAbrirStarrDrop;
-    intentarAbrirStarrDrop = function() {
-      const a = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      const r = orig.apply(this, arguments);
-      const d = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      if (d < a) registrarProgresoMision("c_abrir5", 1);
-      return r;
-    };
-  }
-  if (typeof comprarStarrNormal === "function") {
-    const orig = comprarStarrNormal;
-    comprarStarrNormal = function() {
-      const a = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      const r = orig.apply(this, arguments);
-      const d = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      if (d < a) registrarProgresoMision("c_comprar4", 1);
-      return r;
-    };
-  }
-  if (typeof comprarLegendario === "function") {
-    const orig = comprarLegendario;
-    comprarLegendario = function() {
-      const a = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      const r = orig.apply(this, arguments);
-      const d = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      if (d < a) registrarProgresoMision("u_leg", 1);
-      return r;
-    };
-  }
   if (typeof probarIntentoBrawldle === "function") {
-    const orig = probarIntentoBrawldle;
+    const origBrawldle = probarIntentoBrawldle;
     probarIntentoBrawldle = function() {
       const rAntes = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
-      const r = orig.apply(this, arguments);
+      const res = origBrawldle.apply(this, arguments);
       const rDespues = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
-      if (rDespues > rAntes && typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3) {
-        registrarProgresoMision("c_brawldle", 1);
+      if (rDespues > rAntes) {
+        const rapido = (typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3);
+        ganarXpMaestria(rapido ? 50 : 30, rapido ? "Brawldle Rápido" : "Brawldle");
       }
-      return r;
+      return res;
     };
   }
+
   if (typeof responderHoL === "function") {
-    const orig = responderHoL;
+    const origHoL = responderHoL;
     responderHoL = function() {
-      const r = orig.apply(this, arguments);
-      if (typeof holPuntos !== "undefined" && holPuntos > 0) registrarProgresoMision("c_racha7", holPuntos, true);
-      return r;
+      const pAntes = (typeof holPuntos !== "undefined") ? holPuntos : 0;
+      const res = origHoL.apply(this, arguments);
+      const pDespues = (typeof holPuntos !== "undefined") ? holPuntos : 0;
+      if (pDespues > pAntes) {
+        ganarXpMaestria(10, "Acierto Copas");
+      }
+      return res;
     };
   }
-  if (typeof ganarXpMaestria === "function") {
-    const origXp = ganarXpMaestria;
-    ganarXpMaestria = function(cantidad, motivo) {
-      const res = origXp.apply(this, arguments);
-      const est = (typeof obtenerDatosMaestria === "function") ? obtenerDatosMaestria() : null;
-      if (est) {
-        registrarProgresoMision("u_oro1", est.xp, true);
-        registrarProgresoMision("u_mitico2", est.xp, true);
-        registrarProgresoMision("c_xp300", cantidad, false);
+
+  if (typeof abrirStarrDropFinal === "function") {
+    const origFinal = abrirStarrDropFinal;
+    abrirStarrDropFinal = function(nivelRareza) {
+      const bAntes = (typeof starrEstado !== "undefined" && starrEstado.desbloqueados) ? starrEstado.desbloqueados.length : 0;
+      const res = origFinal.apply(this, arguments);
+      const bDespues = (typeof starrEstado !== "undefined" && starrEstado.desbloqueados) ? starrEstado.desbloqueados.length : 0;
+
+      const xpDrop = XP_POR_RAREZA_DROP[nivelRareza] || 10;
+      const nombreRareza = (typeof rarezasStarr !== "undefined" && rarezasStarr[nivelRareza]) ? rarezasStarr[nivelRareza].nombre : "Drop";
+      const extraNuevo = (bDespues > bAntes) ? 60 : 0;
+
+      ganarXpMaestria(xpDrop + extraNuevo, extraNuevo > 0 ? `${nombreRareza} + Brawler` : nombreRareza);
+      return res;
+    };
+  }
+
+  if (typeof reclamarMision === "function") {
+    const origReclamar = reclamarMision;
+    reclamarMision = function(tipo, id) {
+      const datos = (typeof obtenerEstadoMisiones === "function") ? obtenerEstadoMisiones() : null;
+      const yaEstaba = datos && datos[tipo] && datos[tipo][id] && datos[tipo][id].ok;
+      const res = origReclamar.apply(this, arguments);
+      const datosDespues = (typeof obtenerEstadoMisiones === "function") ? obtenerEstadoMisiones() : null;
+      const ahoraSi = datosDespues && datosDespues[tipo] && datosDespues[tipo][id] && datosDespues[tipo][id].ok;
+      if (!yaEstaba && ahoraSi) {
+        ganarXpMaestria(40, "Misión");
       }
       return res;
     };
