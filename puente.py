@@ -68,6 +68,12 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
             url_proxy = f"https://{proxy_host}/v1/players/%23{tag}"
             self.hacer_peticion_api(url_proxy)
+        elif parsed.path.startswith("/api/battlelog/"):
+            tag = parsed.path.replace("/api/battlelog/", "").strip().upper()
+            proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
+            url_proxy = f"https://{proxy_host}/v1/players/%23{tag}/battlelog"
+            self.hacer_peticion_api(url_proxy)
+
             
         else:
             super().do_GET()
