@@ -1,16 +1,32 @@
-// --- SISTEMA DE RANGO / MAESTRÍA DE @CARLUTUS ---
 const RANGOS_MAESTRIA = [
   { nombre: "BRONCE I", minXp: 0, color: "#cd7f32", icono: "🥉", premio: null },
-  { nombre: "BRONCE II", minXp: 150, color: "#cd7f32", icono: "🥉", premio: { monedas: 100 }, desc: "100 Monedas 🪙" },
-  { nombre: "PLATA I", minXp: 350, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, monedas: 100 }, desc: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
-  { nombre: "PLATA II", minXp: 600, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, creditos: 30 }, desc: "1 Starr Drop 🎁 y 30 Tickets 🎟️" },
-  { nombre: "ORO I", minXp: 950, color: "#ffcc00", icono: "🥇", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
-  { nombre: "ORO II", minXp: 1350, color: "#ffcc00", icono: "🥇", premio: { drops: 2, monedas: 200 }, desc: "2 Starr Drops 🎁 y 200 Monedas 🪙" },
-  { nombre: "DIAMANTE", minXp: 1850, color: "#00d2ff", icono: "💎", premio: { drops: 2, creditos: 60 }, desc: "2 Starr Drops 🎁 y 60 Tickets 🎟️" },
-  { nombre: "MÍTICO", minXp: 2500, color: "#fe5e72", icono: "🔮", premio: { drops: 3, creditos: 80 }, desc: "3 Starr Drops 🎁 y 80 Tickets 🎟️" },
-  { nombre: "LEGENDARIO", minXp: 3300, color: "#fff11e", icono: "🌟", premio: { legendario: 1 }, desc: "1 Starr Drop Legendario 🌟" },
-  { nombre: "MAESTRO", minXp: 4300, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 150 }, desc: "2 Starr Drops Legendarios 🌟 y 150 Tickets 🎟️" }
+  { nombre: "BRONCE II", minXp: 100, color: "#cd7f32", icono: "🥉", premio: { monedas: 50 }, desc: "50 Monedas 🪙" },
+  { nombre: "BRONCE III", minXp: 200, color: "#cd7f32", icono: "🥉", premio: { monedas: 80 }, desc: "80 Monedas 🪙" },
+
+  { nombre: "PLATA I", minXp: 325, color: "#c0c0c0", icono: "🥈", premio: { drops: 1 }, desc: "1 Starr Drop 🎁" },
+  { nombre: "PLATA II", minXp: 450, color: "#c0c0c0", icono: "🥈", premio: { monedas: 120 }, desc: "120 Monedas 🪙" },
+  { nombre: "PLATA III", minXp: 600, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, creditos: 20 }, desc: "1 Starr Drop 🎁 y 20 Tickets 🎟️" },
+
+  { nombre: "ORO I", minXp: 775, color: "#ffcc00", icono: "🥇", premio: { drops: 1, monedas: 100 }, desc: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
+  { nombre: "ORO II", minXp: 950, color: "#ffcc00", icono: "🥇", premio: { creditos: 35 }, desc: "35 Tickets 🎟️" },
+  { nombre: "ORO III", minXp: 1150, color: "#ffcc00", icono: "🥇", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+
+  { nombre: "DIAMANTE I", minXp: 1375, color: "#00d2ff", icono: "💎", premio: { monedas: 180 }, desc: "180 Monedas 🪙" },
+  { nombre: "DIAMANTE II", minXp: 1600, color: "#00d2ff", icono: "💎", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+  { nombre: "DIAMANTE III", minXp: 1850, color: "#00d2ff", icono: "💎", premio: { drops: 2, creditos: 50 }, desc: "2 Starr Drops 🎁 y 50 Tickets 🎟️" },
+
+  { nombre: "MÍTICO I", minXp: 2125, color: "#fe5e72", icono: "🔮", premio: { monedas: 250 }, desc: "250 Monedas 🪙" },
+  { nombre: "MÍTICO II", minXp: 2400, color: "#fe5e72", icono: "🔮", premio: { drops: 2, creditos: 60 }, desc: "2 Starr Drops 🎁 y 60 Tickets 🎟️" },
+  { nombre: "MÍTICO III", minXp: 2700, color: "#fe5e72", icono: "🔮", premio: { drops: 3 }, desc: "3 Starr Drops 🎁" },
+
+  { nombre: "LEGENDARIO I", minXp: 3050, color: "#fff11e", icono: "🌟", premio: { creditos: 90, monedas: 300 }, desc: "90 Tickets 🎟️ y 300 Monedas 🪙" },
+  { nombre: "LEGENDARIO II", minXp: 3450, color: "#fff11e", icono: "🌟", premio: { drops: 3, creditos: 100 }, desc: "3 Starr Drops 🎁 y 100 Tickets 🎟️" },
+  { nombre: "LEGENDARIO III", minXp: 3900, color: "#fff11e", icono: "🌟", premio: { legendario: 1 }, desc: "1 Starr Drop Legendario 🌟" },
+
+  { nombre: "MAESTRO", minXp: 5000, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 200 }, desc: "2 Starr Drops Legendarios 🌟 y 200 Tickets 🎟️" }
 ];
+
+const XP_POR_RAREZA_DROP =;
 
 function obtenerDatosMaestria() {
   return JSON.parse(localStorage.getItem("carlutusMaestria") || "null") || { xp: 0, nivelIdx: 0 };
@@ -21,7 +37,6 @@ function ganarXpMaestria(cantidad, motivo = "") {
   const estado = obtenerDatosMaestria();
   estado.xp += cantidad;
 
-  // Comprobar si sube de rango
   let nuevoIdx = estado.nivelIdx;
   while (nuevoIdx + 1 < RANGOS_MAESTRIA.length && estado.xp >= RANGOS_MAESTRIA[nuevoIdx + 1].minXp) {
     nuevoIdx++;
@@ -33,8 +48,7 @@ function ganarXpMaestria(cantidad, motivo = "") {
   renderizarBarraMaestria(motivo ? `+${cantidad} XP (${motivo})` : `+${cantidad} XP`);
 
   if (subioRango) {
-    const rangoAlcanzado = RANGOS_MAESTRIA[nuevoIdx];
-    entregarPremioRango(rangoAlcanzado);
+    entregarPremioRango(RANGOS_MAESTRIA[nuevoIdx]);
   }
 }
 
@@ -45,15 +59,8 @@ function entregarPremioRango(rango) {
     if (rango.premio.drops) starrEstado.drops = (starrEstado.drops || 0) + rango.premio.drops;
     if (rango.premio.monedas) starrEstado.monedas = (starrEstado.monedas || 0) + rango.premio.monedas;
     if (rango.premio.creditos) starrEstado.creditos = (starrEstado.creditos || 0) + rango.premio.creditos;
+    if (rango.premio.legendario) starrEstado.monedas = (starrEstado.monedas || 0) + (rango.premio.legendario * 1000);
     guardarProgresoStarr();
-  }
-
-  // Si el premio incluye Starr Drop Legendario directo, lo abrimos o sumamos 1000 monedas por cada uno si ya hay otra pantalla abierta
-  if (rango.premio.legendario) {
-    if (typeof starrEstado !== "undefined" && typeof guardarProgresoStarr === "function") {
-      starrEstado.monedas = (starrEstado.monedas || 0) + (rango.premio.legendario * 1000);
-      guardarProgresoStarr();
-    }
   }
 
   setTimeout(() => {
@@ -73,7 +80,7 @@ function entregarPremioRango(rango) {
       document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡SUBISTE DE LIGA!</span><br><span style="color:#ffcc00; font-size:2rem;">+${rango.desc}</span>`;
     }
     if (typeof tocarSonido === "function") tocarSonido("ganar");
-  }, 500);
+  }, 600);
 }
 
 function renderizarBarraMaestria(avisoXp = "") {
@@ -81,7 +88,7 @@ function renderizarBarraMaestria(avisoXp = "") {
   if (!caja) return;
 
   const estado = obtenerDatosMaestria();
-  const actual = RANGOS_MAESTRIA[estado.nivelIdx];
+  const actual = RANGOS_MAESTRIA[estado.nivelIdx] || RANGOS_MAESTRIA[0];
   const siguiente = RANGOS_MAESTRIA[estado.nivelIdx + 1];
 
   let porcentaje = 100;
@@ -125,9 +132,7 @@ function devResetMaestria() {
 
 setTimeout(renderizarBarraMaestria, 350);
 
-// --- CONEXIÓN ÚNICA CON LAS 4 ACCIONES ELEGIDAS ---
 window.addEventListener("load", () => {
-  // 1. Ganar en Brawldle (+50 XP, o +80 XP en 3 intentos o menos)
   if (typeof probarIntentoBrawldle === "function") {
     const origBrawldle = probarIntentoBrawldle;
     probarIntentoBrawldle = function() {
@@ -136,13 +141,12 @@ window.addEventListener("load", () => {
       const rDespues = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
       if (rDespues > rAntes) {
         const rapido = (typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3);
-        ganarXpMaestria(rapido ? 80 : 50, rapido ? "Brawldle Rápido" : "Brawldle");
+        ganarXpMaestria(rapido ? 50 : 30, rapido ? "Brawldle Rápido" : "Brawldle");
       }
       return res;
     };
   }
 
-  // 2. Acertar en ¿Quién tiene más copas? (+15 XP por cada acierto)
   if (typeof responderHoL === "function") {
     const origHoL = responderHoL;
     responderHoL = function() {
@@ -150,21 +154,7 @@ window.addEventListener("load", () => {
       const res = origHoL.apply(this, arguments);
       const pDespues = (typeof holPuntos !== "undefined") ? holPuntos : 0;
       if (pDespues > pAntes) {
-        ganarXpMaestria(15, "Acierto Copas");
-      }
-      return res;
-    };
-  }
-
-  // 3. Abrir un Starr Drop (+25 XP) y +100 XP extra si sale Brawler nuevo
-  if (typeof intentarAbrirStarrDrop === "function") {
-    const origAbrir = intentarAbrirStarrDrop;
-    intentarAbrirStarrDrop = function() {
-      const dAntes = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      const res = origAbrir.apply(this, arguments);
-      const dDespues = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      if (dDespues < dAntes) {
-        ganarXpMaestria(25, "Starr Drop");
+        ganarXpMaestria(10, "Acierto Copas");
       }
       return res;
     };
@@ -172,18 +162,20 @@ window.addEventListener("load", () => {
 
   if (typeof abrirStarrDropFinal === "function") {
     const origFinal = abrirStarrDropFinal;
-    abrirStarrDropFinal = function() {
+    abrirStarrDropFinal = function(nivelRareza) {
       const bAntes = (typeof starrEstado !== "undefined" && starrEstado.desbloqueados) ? starrEstado.desbloqueados.length : 0;
       const res = origFinal.apply(this, arguments);
       const bDespues = (typeof starrEstado !== "undefined" && starrEstado.desbloqueados) ? starrEstado.desbloqueados.length : 0;
-      if (bDespues > bAntes) {
-        ganarXpMaestria(100, "¡Brawler Nuevo!");
-      }
+
+      const xpDrop = XP_POR_RAREZA_DROP[nivelRareza] || 10;
+      const nombreRareza = (typeof rarezasStarr !== "undefined" && rarezasStarr[nivelRareza]) ? rarezasStarr[nivelRareza].nombre : "Drop";
+      const extraNuevo = (bDespues > bAntes) ? 60 : 0;
+
+      ganarXpMaestria(xpDrop + extraNuevo, extraNuevo > 0 ? `${nombreRareza} + Brawler` : nombreRareza);
       return res;
     };
   }
 
-  // 4. Reclamar una misión (+60 XP)
   if (typeof reclamarMision === "function") {
     const origReclamar = reclamarMision;
     reclamarMision = function(tipo, id) {
@@ -193,7 +185,7 @@ window.addEventListener("load", () => {
       const datosDespues = (typeof obtenerEstadoMisiones === "function") ? obtenerEstadoMisiones() : null;
       const ahoraSi = datosDespues && datosDespues[tipo] && datosDespues[tipo][id] && datosDespues[tipo][id].ok;
       if (!yaEstaba && ahoraSi) {
-        ganarXpMaestria(60, "Misión");
+        ganarXpMaestria(40, "Misión");
       }
       return res;
     };
