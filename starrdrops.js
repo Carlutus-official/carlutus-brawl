@@ -80,23 +80,31 @@ function lanzarPantallaStarr(nivelInicial = 0) {
 }
 
 function actualizarVisualEstrella() {
-  const r = rarezasStarr[rarezaIdx];
+  const r = rarezasStarr[rarezaIdx] || rarezasStarr[0];
   const titulo = document.getElementById("tituloRarezaStarr");
-  titulo.innerText = r.nombre;
+  const poly = document.getElementById("polyEstrella");
+  const inst = document.getElementById("instruccionToques");
 
-  if (rarezaIdx === 5) {
-    titulo.style.background = "linear-gradient(90deg, #ff2a5f, #ffcc00, #68fd58, #00d2ff)";
-    titulo.style.webkitBackgroundClip = "text";
-    titulo.style.webkitTextFillColor = "transparent";
-    document.getElementById("polyEstrella").setAttribute("fill", "url(#arcoirisUltra)");
-  } else {
-    titulo.style.background = "none";
-    titulo.style.webkitTextFillColor = r.color;
-    titulo.style.color = r.color;
-    document.getElementById("polyEstrella").setAttribute("fill", r.color);
+  if (titulo) {
+    titulo.innerText = r.nombre;
+    if (rarezaIdx === 5) {
+      titulo.style.background = "linear-gradient(90deg, #ff2a5f, #ffcc00, #68fd58, #00d2ff)";
+      titulo.style.webkitBackgroundClip = "text";
+      titulo.style.webkitTextFillColor = "transparent";
+    } else {
+      titulo.style.background = "none";
+      titulo.style.webkitTextFillColor = r.color;
+      titulo.style.color = r.color;
+    }
   }
 
-  document.getElementById("instruccionToques").innerText = `👆 ¡TOCA LA PANTALLA! (${toquesActuales} / 4)`;
+  if (poly) {
+    poly.setAttribute("fill", rarezaIdx === 5 ? "url(#arcoirisUltra)" : r.color);
+  }
+
+  if (inst) {
+    inst.innerText = `👆 ¡TOCA LA PANTALLA! (${toquesActuales} / 4)`;
+  }
 
   const ojosNormales = document.getElementById("ojosNormalesStarr");
   const gafas = document.getElementById("gafasStarr");
@@ -107,19 +115,21 @@ function actualizarVisualEstrella() {
   }
 
   const estrella = document.getElementById("estrellaGigante");
-  estrella.style.filter = `drop-shadow(0 0 32px ${r.color})`;
-  estrella.classList.remove("sacudida-starr");
-  void estrella.offsetWidth;
-  estrella.classList.add("sacudida-starr");
+  if (estrella) {
+    estrella.style.filter = `drop-shadow(0 0 32px ${r.color})`;
+    estrella.classList.remove("sacudida-starr");
+    void estrella.offsetWidth;
+    estrella.classList.add("sacudida-starr");
+  }
 }
-
 
 function clicPantallaStarr() {
   if (starrAbierto) return;
   toquesActuales++;
 
   if (toquesActuales <= 4) {
-    if (Math.random() < rarezasStarr[rarezaIdx].probSubir && rarezaIdx < 5) {
+    const prob = (rarezasStarr[rarezaIdx] && rarezasStarr[rarezaIdx].probSubir) || 0;
+    if (Math.random() < prob && rarezaIdx < 5) {
       rarezaIdx++;
       if (typeof tocarSonido === "function") tocarSonido("ganar");
     } else {
@@ -128,11 +138,19 @@ function clicPantallaStarr() {
     actualizarVisualEstrella();
   } else {
     starrAbierto = true;
-    document.getElementById("estrellaGigante").style.display = "none";
-    document.getElementById("instruccionToques").style.display = "none";
-    document.getElementById("cajaPremioFull").style.display = "block";
+    const estrella = document.getElementById("estrellaGigante");
+    const inst = document.getElementById("instruccionToques");
+    const caja = document.getElementById("cajaPremioFull");
+    if (estrella) estrella.style.display = "none";
+    if (inst) inst.style.display = "none";
+    if (caja) caja.style.display = "block";
     abrirStarrDropFinal(rarezaIdx);
   }
+}
+
+function cerrarPantallaStarr() {
+  const pantalla = document.getElementById("pantallaStarr");
+  if (pantalla) pantalla.style.display = "none";
 }
 
 function cerrarPantallaStarr() {
