@@ -202,6 +202,19 @@
 
 <!-- VISTA 4: MINIJUEGOS -->
 <div id="vistaMinijuegos" style="display:none;">
+    <!-- CAJA DE MISIONES -->
+  <div class="buscador-caja" style="max-width: 650px; margin-bottom: 25px; border-color:#68fd58;">
+    <h2>🎯 MISIONES</h2>
+    <h3 style="color:#00d2ff; font-size:1rem; text-align:left; margin:10px 0 8px 0;">⭐ Misiones de solo hacer una vez (Infinitos días)</h3>
+    <div id="listaMisionesUnicas"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px 0;">
+      <h3 style="color:#ffcc00; font-size:1rem; margin:0;">🔄 Misiones cada 3 días (1 solo uso)</h3>
+      <span id="tiempoReinicioMisiones" style="font-size:0.8rem; color:#8fa1d1;">⏳</span>
+    </div>
+    <div id="listaMisiones3Dias"></div>
+  </div>
+
   <div class="buscador-caja" style="max-width: 650px;">
     <h2>🧩 BRAWLDLE — ADIVINA EL BRAWLER</h2>
     <p style="font-size:0.85rem; color:#8fa1d1;">Racha de victorias: <b id="rachaBrawldle" style="color:#68fd58;">0</b> 🔥</p>
@@ -323,12 +336,13 @@
   sH2C.src = "https://" + ["cdnjs", "cloudflare", "com"].join(".") + "/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
   document.head.appendChild(sH2C);
 </script>
-<script src="brawlers.js?v=21"></script>
-<script src="app.js?v=21"></script>
-<script src="buscador.js?v=29"></script>
-<script src="comparador.js?v=29"></script>
-<script src="minijuegos.js?v=21"></script>
-<script src="starrdrops.js?v=26"></script>
+<script src="brawlers.js?v=30"></script>
+<script src="app.js?v=30"></script>
+<script src="buscador.js?v=30"></script>
+<script src="comparador.js?v=30"></script>
+<script src="minijuegos.js?v=30"></script>
+<script src="starrdrops.js?v=30"></script>
+<script src="misiones.js?v=30"></script>
 </body>
 </html>
 
