@@ -8,6 +8,7 @@ import urllib.parse
 PORT = int(os.environ.get("PORT", 8000))
 TOKEN = os.environ.get("BRAWL_TOKEN", "").strip()
 DEV_PASS = os.environ.get("DEV_PASS", "").strip()
+YT_KEY = os.environ.get("YT_API_KEY", "").strip()
 
 class BrawlHandler(http.server.SimpleHTTPRequestHandler):
     def do_GET(self):
@@ -30,24 +31,32 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
                 self.end_headers()
 
         elif parsed.path == "/api/subs":
+            subs_txt = "---"
+            detalle = "ok"
             try:
-                api_host = ".".join(["api", "nextcounts", "com"])
-                req = urllib.request.Request(f"https://{api_host}/api/youtube/channel/carlutus", headers={
-                    "User-Agent": "Mozilla/5.0"
-                })
-                with urllib.request.urlopen(req, timeout=8) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-                    count = data.get("subcount") or data.get("verifiedSubCount")
-                    subs_txt = f"{int(count):,}".replace(",", ".") + " SUBS" if count is not None else "---"
-                    self.send_response(200)
-                    self.send_header("Content-Type", "application/json")
-                    self.end_headers()
-                    self.wfile.write(json.dumps({"subs": subs_txt}).encode("utf-8"))
-            except Exception:
-                self.send_response(200)
-                self.send_header("Content-Type", "application/json")
-                self.end_headers()
-                self.wfile.write(b'{"subs": "---"}')
+                if not YT_KEY:
+                    detalle = "Falta YT_API_KEY en Render"
+                else:
+                    g_host = ".".join(["www", "googleapis", "com"])
+                    url = f"https://{g_host}/youtube/v3/channels?part=statistics&forHandle=%40Carlutus&key={YT_KEY}"
+                    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                    with urllib.request.urlopen(req, timeout=8) as resp:
+                        data = json.loads(resp.read().decode("utf-8"))
+                        items = data.get("items", [])
+                        if items:
+                            count = items[0]["statistics"].get("subscriberCount")
+                            if count is not None:
+                                subs_txt = f"{int(count):,}".replace(",", ".") + " SUBS"
+                        else:
+                            detalle = "Canal no encontrado con forHandle"
+            except urllib.error.HTTPError as e:
+                detalle = f"HTTP {e.code}: {e.read().decode('utf-8', errors='ignore')[:120]}"
+            except Exception as e:
+                detalle = str(e)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"subs": subs_txt, "info": detalle}).encode("utf-8"))
                 
         elif parsed.path == "/api/brawlers":
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
