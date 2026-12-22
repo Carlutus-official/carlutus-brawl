@@ -355,7 +355,7 @@ function actualizarVistaStarr() {
 
 setTimeout(actualizarVistaStarr, 300);
 
-(async function verificarAccesoDev() {
+window.addEventListener("load", async () => {
   const params = new URLSearchParams(window.location.search);
   const clave = params.get("dev");
   if (!clave) return;
@@ -367,8 +367,11 @@ setTimeout(actualizarVistaStarr, 300);
     } else {
       alert("❌ Contraseña incorrecta o DEV_PASS no coincide en Render.");
     }
-  } catch (e) {}
-})();
+  } catch (e) {
+    alert("⚠️ Error de conexión con el servidor.");
+  }
+});
+
 
 function abrirPanelDesarrollador() {
   if (document.getElementById("panelDevFlotante")) return;
