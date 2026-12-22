@@ -1,29 +1,29 @@
 const RANGOS_MAESTRIA = [
   { nombre: "BRONCE I", minXp: 0, color: "#cd7f32", icono: "🥉", premio: null },
-  { nombre: "BRONCE II", minXp: 100, color: "#cd7f32", icono: "🥉", premio: { monedas: 50 }, desc: "50 Monedas 🪙" },
-  { nombre: "BRONCE III", minXp: 200, color: "#cd7f32", icono: "🥉", premio: { monedas: 80 }, desc: "80 Monedas 🪙" },
+  { nombre: "BRONCE II", minXp: 150, color: "#cd7f32", icono: "🥉", premio: { monedas: 50 }, desc: "50 Monedas 🪙" },
+  { nombre: "BRONCE III", minXp: 300, color: "#cd7f32", icono: "🥉", premio: { monedas: 80 }, desc: "80 Monedas 🪙" },
 
-  { nombre: "PLATA I", minXp: 325, color: "#c0c0c0", icono: "🥈", premio: { drops: 1 }, desc: "1 Starr Drop 🎁" },
-  { nombre: "PLATA II", minXp: 450, color: "#c0c0c0", icono: "🥈", premio: { monedas: 120 }, desc: "120 Monedas 🪙" },
-  { nombre: "PLATA III", minXp: 600, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, creditos: 20 }, desc: "1 Starr Drop 🎁 y 20 Tickets 🎟️" },
+  { nombre: "PLATA I", minXp: 500, color: "#c0c0c0", icono: "🥈", premio: { drops: 1 }, desc: "1 Starr Drop 🎁" },
+  { nombre: "PLATA II", minXp: 700, color: "#c0c0c0", icono: "🥈", premio: { monedas: 120 }, desc: "120 Monedas 🪙" },
+  { nombre: "PLATA III", minXp: 950, color: "#c0c0c0", icono: "🥈", premio: { drops: 1, creditos: 20 }, desc: "1 Starr Drop 🎁 y 20 Tickets 🎟️" },
 
-  { nombre: "ORO I", minXp: 775, color: "#ffcc00", icono: "🥇", premio: { drops: 1, monedas: 100 }, desc: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
-  { nombre: "ORO II", minXp: 950, color: "#ffcc00", icono: "🥇", premio: { creditos: 35 }, desc: "35 Tickets 🎟️" },
-  { nombre: "ORO III", minXp: 1150, color: "#ffcc00", icono: "🥇", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+  { nombre: "ORO I", minXp: 1250, color: "#ffcc00", icono: "🥇", premio: { drops: 1, monedas: 100 }, desc: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
+  { nombre: "ORO II", minXp: 1550, color: "#ffcc00", icono: "🥇", premio: { creditos: 35 }, desc: "35 Tickets 🎟️" },
+  { nombre: "ORO III", minXp: 1900, color: "#ffcc00", icono: "🥇", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
 
-  { nombre: "DIAMANTE I", minXp: 1375, color: "#00d2ff", icono: "💎", premio: { monedas: 180 }, desc: "180 Monedas 🪙" },
-  { nombre: "DIAMANTE II", minXp: 1600, color: "#00d2ff", icono: "💎", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
-  { nombre: "DIAMANTE III", minXp: 1850, color: "#00d2ff", icono: "💎", premio: { drops: 2, creditos: 50 }, desc: "2 Starr Drops 🎁 y 50 Tickets 🎟️" },
+  { nombre: "DIAMANTE I", minXp: 2300, color: "#00d2ff", icono: "💎", premio: { monedas: 180 }, desc: "180 Monedas 🪙" },
+  { nombre: "DIAMANTE II", minXp: 2700, color: "#00d2ff", icono: "💎", premio: { drops: 2 }, desc: "2 Starr Drops 🎁" },
+  { nombre: "DIAMANTE III", minXp: 3150, color: "#00d2ff", icono: "💎", premio: { drops: 2, creditos: 50 }, desc: "2 Starr Drops 🎁 y 50 Tickets 🎟️" },
 
-  { nombre: "MÍTICO I", minXp: 2125, color: "#fe5e72", icono: "🔮", premio: { monedas: 250 }, desc: "250 Monedas 🪙" },
-  { nombre: "MÍTICO II", minXp: 2400, color: "#fe5e72", icono: "🔮", premio: { drops: 2, creditos: 60 }, desc: "2 Starr Drops 🎁 y 60 Tickets 🎟️" },
-  { nombre: "MÍTICO III", minXp: 2700, color: "#fe5e72", icono: "🔮", premio: { drops: 3 }, desc: "3 Starr Drops 🎁" },
+  { nombre: "MÍTICO I", minXp: 3650, color: "#fe5e72", icono: "🔮", premio: { monedas: 250 }, desc: "250 Monedas 🪙" },
+  { nombre: "MÍTICO II", minXp: 4150, color: "#fe5e72", icono: "🔮", premio: { drops: 2, creditos: 60 }, desc: "2 Starr Drops 🎁 y 60 Tickets 🎟️" },
+  { nombre: "MÍTICO III", minXp: 4700, color: "#fe5e72", icono: "🔮", premio: { drops: 3 }, desc: "3 Starr Drops 🎁" },
 
-  { nombre: "LEGENDARIO I", minXp: 3050, color: "#fff11e", icono: "🌟", premio: { creditos: 90, monedas: 300 }, desc: "90 Tickets 🎟️ y 300 Monedas 🪙" },
-  { nombre: "LEGENDARIO II", minXp: 3450, color: "#fff11e", icono: "🌟", premio: { drops: 3, creditos: 100 }, desc: "3 Starr Drops 🎁 y 100 Tickets 🎟️" },
-  { nombre: "LEGENDARIO III", minXp: 3900, color: "#fff11e", icono: "🌟", premio: { legendario: 1 }, desc: "1 Starr Drop Legendario 🌟" },
+  { nombre: "LEGENDARIO I", minXp: 5350, color: "#fff11e", icono: "🌟", premio: { creditos: 90, monedas: 300 }, desc: "90 Tickets 🎟️ y 300 Monedas 🪙" },
+  { nombre: "LEGENDARIO II", minXp: 6000, color: "#fff11e", icono: "🌟", premio: { drops: 3, creditos: 100 }, desc: "3 Starr Drops 🎁 y 100 Tickets 🎟️" },
+  { nombre: "LEGENDARIO III", minXp: 6700, color: "#fff11e", icono: "🌟", premio: { legendario: 1 }, desc: "1 Starr Drop Legendario 🌟" },
 
-  { nombre: "MAESTRO", minXp: 5000, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 200 }, desc: "2 Starr Drops Legendarios 🌟 y 200 Tickets 🎟️" }
+  { nombre: "MAESTRO", minXp: 7500, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 200 }, desc: "2 Starr Drops Legendarios 🌟 y 200 Tickets 🎟️" }
 ];
 
 const XP_POR_RAREZA_DROP = new Array(10, 15, 25, 35, 50, 80);
