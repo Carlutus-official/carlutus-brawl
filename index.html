@@ -67,6 +67,7 @@
         <option value="mandy">🍭 Mandy's Candy</option>
         <option value="swamp">💘 Swamp of Love</option>
         <option value="off">🔇 Apagada</option>
+        <button id="btnAutoMusica" onclick="alternarAutoMusica()" title="Reproducción automática de la siguiente canción" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:5px 9px; font-family:inherit; font-size:0.78rem; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000; vertical-align:middle;">🔁 Auto: ON</button>
       </select>
       <button onclick="siguienteCancion()" title="Siguiente canción" style="background:#00d2ff; color:#000; border:1px solid #000; border-radius:6px; padding:2px 7px; cursor:pointer;">⏭️</button>
       <input type="range" min="0" max="1" step="0.05" value="0.25" oninput="cambiarVolumenMusica(this.value)" title="Volumen" style="width:65px; cursor:pointer;">
@@ -351,7 +352,7 @@
   document.head.appendChild(sH2C);
 </script>
 <script src="brawlers.js?v=30"></script>
-<script src="app.js?v=37"></script>
+<script src="app.js?v=45"></script>
 <script src="buscador.js?v=42"></script>
 <script src="comparador.js?v=30"></script>
 <script src="minijuegos.js?v=30"></script>
