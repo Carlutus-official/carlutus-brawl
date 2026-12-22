@@ -290,13 +290,13 @@
 </div>
 
 <!-- PANTALLA COMPLETA DE APERTURA DE STARR DROP -->
-<div id="pantallaStarr" class="overlay-starr" style="display:none;" onclick="clicPantallaStarr()">
-  <div class="rayos-starr" id="rayosStarr"></div>
-  <div class="starr-stage">
+<div id="pantallaStarr" class="overlay-starr" style="display:none; cursor:pointer;" onclick="clicPantallaStarr()">
+  <div class="rayos-starr" id="rayosStarr" style="pointer-events:none;"></div>
+  <div class="starr-stage" style="position:relative; z-index:2;">
     <div id="tituloRarezaStarr" class="rareza-full-txt">ESPECIAL</div>
 
     <div id="estrellaGigante" class="estrella-animada">
-            <svg viewBox="0 0 240 240" width="300" height="300">
+      <svg viewBox="0 0 240 240" width="300" height="300">
         <defs>
           <linearGradient id="arcoirisUltra" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#ff2a5f"/>
@@ -305,7 +305,6 @@
             <stop offset="100%" stop-color="#00d2ff"/>
           </linearGradient>
         </defs>
-
         <g id="coronaStarr">
           <polygon points="94,48 100,24 112,38 120,18 128,38 140,24 146,48" fill="#ffcc00" stroke="#000" stroke-width="5" stroke-linejoin="round"/>
           <circle cx="120" cy="28" r="3" fill="#ff2a5f"/>
@@ -339,6 +338,7 @@
   </div>
 </div>
 
+
 <audio id="reproductorBrawl" loop></audio>
 <script>
   const sH2C = document.createElement("script");
@@ -350,7 +350,7 @@
 <script src="buscador.js?v=46"></script>
 <script src="comparador.js?v=30"></script>
 <script src="minijuegos.js?v=30"></script>
-<script src="starrdrops.js?v=47"></script>  
+<script src="starrdrops.js?v=48"></script>  
 <script src="misiones.js?v=38"></script>
 <script src="maestria.js?v=38"></script>
 <script src="progreso.js?v=44"></script>
