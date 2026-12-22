@@ -38,51 +38,72 @@ function ganarXpMaestria(cantidad, motivo = "") {
   const estado = obtenerDatosMaestria();
   estado.xp += cantidad;
 
+  const nivelAnterior = estado.nivelIdx;
   let nuevoIdx = estado.nivelIdx;
+  const rangosDesbloqueados = [];
+
   while (nuevoIdx + 1 < RANGOS_MAESTRIA.length && estado.xp >= RANGOS_MAESTRIA[nuevoIdx + 1].minXp) {
     nuevoIdx++;
+    rangosDesbloqueados.push(RANGOS_MAESTRIA[nuevoIdx]);
   }
 
-  const subioRango = nuevoIdx > estado.nivelIdx;
   estado.nivelIdx = nuevoIdx;
   localStorage.setItem("carlutusMaestria", JSON.stringify(estado));
   renderizarBarraMaestria(motivo ? `+${cantidad} XP (${motivo})` : `+${cantidad} XP`);
 
-  if (subioRango) {
-    entregarPremioRango(RANGOS_MAESTRIA[nuevoIdx]);
+  if (rangosDesbloqueados.length > 0) {
+    entregarPremiosRangos(rangosDesbloqueados);
   }
 }
 
-function entregarPremioRango(rango) {
-  if (!rango || !rango.premio) return;
+function entregarPremiosRangos(listaRangos) {
+  let totalDrops = 0;
+  let totalMonedas = 0;
+  let totalTickets = 0;
 
-  if (typeof starrEstado !== "undefined" && typeof guardarProgresoStarr === "function") {
-    if (rango.premio.drops) starrEstado.drops = (starrEstado.drops || 0) + rango.premio.drops;
-    if (rango.premio.monedas) starrEstado.monedas = (starrEstado.monedas || 0) + rango.premio.monedas;
-    if (rango.premio.creditos) starrEstado.creditos = (starrEstado.creditos || 0) + rango.premio.creditos;
-    if (rango.premio.legendario) starrEstado.monedas = (starrEstado.monedas || 0) + (rango.premio.legendario * 1000);
-    guardarProgresoStarr();
+  listaRangos.forEach(r => {
+    if (!r.premio) return;
+    if (r.premio.drops) totalDrops += r.premio.drops;
+    if (r.premio.monedas) totalMonedas += r.premio.monedas;
+    if (r.premio.creditos) totalTickets += r.premio.creditos;
+    if (r.premio.legendario) totalMonedas += (r.premio.legendario * 1000);
+  });
+
+  // Sumar y guardar recursos al instante en starrEstado
+  if (typeof starrEstado !== "undefined") {
+    starrEstado.drops = (starrEstado.drops || 0) + totalDrops;
+    starrEstado.monedas = (starrEstado.monedas || 0) + totalMonedas;
+    starrEstado.creditos = (starrEstado.creditos || 0) + totalTickets;
+    localStorage.setItem("carlutusStarr", JSON.stringify(starrEstado));
+    if (typeof actualizarVistaStarr === "function") actualizarVistaStarr();
   }
 
-  setTimeout(() => {
-    const pantalla = document.getElementById("pantallaStarr");
-    if (pantalla && pantalla.style.display !== "flex") {
-      if (typeof starrAbierto !== "undefined") starrAbierto = true;
-      pantalla.style.display = "flex";
-      document.getElementById("estrellaGigante").style.display = "none";
-      document.getElementById("instruccionToques").style.display = "none";
-      document.getElementById("tituloRarezaStarr").innerText = `¡RANGO ${rango.nombre}!`;
-      document.getElementById("tituloRarezaStarr").style.color = rango.color;
+  const ultimoRango = listaRangos[listaRangos.length - 1];
+  const resumenPremios = [];
+  if (totalDrops > 0) resumenPremios.push(`${totalDrops} Starr Drop${totalDrops > 1 ? 's' : ''} 🎁`);
+  if (totalMonedas > 0) resumenPremios.push(`${totalMonedas} Monedas 🪙`);
+  if (totalTickets > 0) resumenPremios.push(`${totalTickets} Tickets 🎟️`);
 
-      const cajaFull = document.getElementById("cajaPremioFull");
-      cajaFull.style.display = "block";
-      cajaFull.style.borderColor = rango.color;
-      document.getElementById("iconoPremioFull").innerText = rango.icono;
-      document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡SUBISTE DE LIGA!</span><br><span style="color:#ffcc00; font-size:2rem;">+${rango.desc}</span>`;
-    }
-    if (typeof tocarSonido === "function") tocarSonido("ganar");
-  }, 600);
+  // Mostrar cartel gigante en pantalla igual que en los Starr Drops
+  const pantalla = document.getElementById("pantallaStarr");
+  if (pantalla && resumenPremios.length > 0) {
+    if (typeof starrAbierto !== "undefined") starrAbierto = true;
+    pantalla.style.display = "flex";
+    document.getElementById("estrellaGigante").style.display = "none";
+    document.getElementById("instruccionToques").style.display = "none";
+    document.getElementById("tituloRarezaStarr").innerText = `¡RANGO ${ultimoRango.nombre}!`;
+    document.getElementById("tituloRarezaStarr").style.color = ultimoRango.color;
+
+    const cajaFull = document.getElementById("cajaPremioFull");
+    cajaFull.style.display = "block";
+    cajaFull.style.borderColor = ultimoRango.color;
+    document.getElementById("iconoPremioFull").innerText = ultimoRango.icono;
+    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡SUBISTE DE LIGA!</span><br><span style="color:#ffcc00; font-size:1.9rem;">+${resumenPremios.join(" + ")}</span>`;
+  }
+
+  if (typeof tocarSonido === "function") tocarSonido("ganar");
 }
+
 
 function renderizarBarraMaestria(avisoXp = "") {
   const caja = document.getElementById("barraMaestriaGlobal");
