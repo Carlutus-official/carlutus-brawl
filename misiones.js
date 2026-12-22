@@ -124,3 +124,86 @@ function devResetMisiones() {
 }
 
 setTimeout(renderizarMisiones, 400);
+
+// --- CONEXIÓN AUTOMÁTICA CON EL RESTO DE ARCHIVOS ---
+window.addEventListener("load", () => {
+  // 1. Consultar perfil #Tag
+  if (typeof mostrarPerfil === "function") {
+    const origMostrarPerfil = mostrarPerfil;
+    mostrarPerfil = function(j) {
+      registrarProgresoMision("u_tag", 1);
+      return origMostrarPerfil.apply(this, arguments);
+    };
+  }
+
+  // 2. Descargar foto del perfil
+  if (typeof descargarFotoPerfil === "function") {
+    const origDescargarFoto = descargarFotoPerfil;
+    descargarFotoPerfil = function() {
+      registrarProgresoMision("u_foto", 1);
+      return origDescargarFoto.apply(this, arguments);
+    };
+  }
+
+  // 3. Abrir Starr Drop
+  if (typeof intentarAbrirStarrDrop === "function") {
+    const origAbrirStarr = intentarAbrirStarrDrop;
+    intentarAbrirStarrDrop = function() {
+      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
+      const res = origAbrirStarr.apply(this, arguments);
+      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
+      if (despues < antes) registrarProgresoMision("c_abrir5", 1);
+      return res;
+    };
+  }
+
+  // 4. Comprar Starr Drop normal
+  if (typeof comprarStarrNormal === "function") {
+    const origComprarNormal = comprarStarrNormal;
+    comprarStarrNormal = function() {
+      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      const res = origComprarNormal.apply(this, arguments);
+      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      if (despues < antes) registrarProgresoMision("c_comprar4", 1);
+      return res;
+    };
+  }
+
+  // 5. Comprar Starr Drop Legendario
+  if (typeof comprarLegendario === "function") {
+    const origComprarLeg = comprarLegendario;
+    comprarLegendario = function() {
+      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      const res = origComprarLeg.apply(this, arguments);
+      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      if (despues < antes) registrarProgresoMision("u_leg", 1);
+      return res;
+    };
+  }
+
+  // 6. Brawldle en 3 intentos o menos
+  if (typeof probarIntentoBrawldle === "function") {
+    const origBrawldle = probarIntentoBrawldle;
+    probarIntentoBrawldle = function() {
+      const rachaAntes = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
+      const res = origBrawldle.apply(this, arguments);
+      const rachaDespues = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
+      if (rachaDespues > rachaAntes && typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3) {
+        registrarProgresoMision("c_brawldle", 1);
+      }
+      return res;
+    };
+  }
+
+  // 7. Racha en ¿Quién tiene más copas?
+  if (typeof responderHoL === "function") {
+    const origHoL = responderHoL;
+    responderHoL = function(eleccion) {
+      const res = origHoL.apply(this, arguments);
+      if (typeof holPuntos !== "undefined" && holPuntos > 0) {
+        registrarProgresoMision("c_racha7", holPuntos, true);
+      }
+      return res;
+    };
+  }
+});
