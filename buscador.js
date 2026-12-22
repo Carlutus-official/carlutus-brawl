@@ -149,7 +149,7 @@ function descargarFotoPerfil() {
   });
 }
 
-// --- HISTORIAL DE ÚLTIMAS 25 PARTIDAS (BATTLE LOG) ---
+// --- HISTORIAL DE ÚLTIMAS 24 PARTIDAS (BATTLE LOG) ---
 const nombresModosEs = {
   gemGrab: "💎 Atrapagemas",
   showdown: "💀 Supervivencia (Solo)",
@@ -170,8 +170,60 @@ const nombresModosEs = {
   duels: "⚔️ Duelos"
 };
 
+const nombresMapasEs = {
+  "Out in the Open": "A la intemperie",
+  "Belle's Rock": "Roca de Belle",
+  "Flaring Phoenix": "Fénix en llamas",
+  "Goldarm Gulch": "Barranco del Brazo de Oro",
+  "New Horizons": "Nuevos horizontes",
+  "Between the Rivers": "Entre ríos",
+  "Deep End": "Zona profunda",
+  "Pinhole Punt": "Tiros al palo",
+  "Backyard Bowl": "Estadio del patio",
+  "Sneaky Fields": "Campos furtivos",
+  "Center Stage": "Escenario central",
+  "Super Beach": "Superplaya",
+  "Triple Dribble": "Triple regate",
+  "Pinball Dreams": "Sueños de pinball",
+  "Hard Rock Mine": "Mina de roca dura",
+  "Crystal Arcade": "Salón recreativo",
+  "Double Swoosh": "Doble curva",
+  "Gem Fort": "Fuerte de gemas",
+  "Undermine": "Mina subterránea",
+  "Deathcap Trap": "Trampa mortal",
+  "Safe Zone": "Zona segura",
+  "Kaboom Canyon": "Cañón explosivo",
+  "Bridge Too Far": "Un puente lejano",
+  "Hot Potato": "Patata caliente",
+  "Pit Stop": "Parada en boxes",
+  "Shooting Star": "Estrella fugaz",
+  "Layer Cake": "Pastel de capas",
+  "Canal Grande": "Gran Canal",
+  "Dry Season": "Temporada seca",
+  "Hideout": "Escondite",
+  "Open Business": "Negocio abierto",
+  "Dueling Beetles": "Escarabajos en duelo",
+  "Ring of Fire": "Anillo de fuego",
+  "Parallel Plays": "Jugadas paralelas",
+  "Split": "División",
+  "Skull Creek": "Arroyo Calavera",
+  "Scorched Stone": "Piedra quemada",
+  "Rockwall Brawl": "Pelea en el muro",
+  "Feast or Famine": "Todo o nada",
+  "Cavern Churn": "Cueva profunda",
+  "Acid Lakes": "Lagos ácidos",
+  "Dark Passage": "Pasaje oscuro",
+  "Island Invasion": "Invasión en la isla",
+  "Bustling Business": "Negocio bullicioso",
+  "Search & Destroy": "Buscar y destruir",
+  "Crimson Divide": "División carmesí",
+  "On the Lookout": "Al acecho"
+};
+
 async function cargarBattleLogJugador(tagLimpio) {
   const cont = document.getElementById("listaBattleLog");
+  const tit = document.getElementById("tituloBattleLog");
+  if (tit) tit.style.display = "block";
   if (!cont) return;
   cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">⏳ Cargando últimas 24 partidas...</div>`;
 
@@ -189,13 +241,14 @@ async function cargarBattleLogJugador(tagLimpio) {
       return;
     }
 
-
     cont.innerHTML = partidas.map(item => {
       const b = item.battle || {};
       const ev = item.event || {};
       const modoRaw = ev.mode || b.mode || "unknown";
       const modoTexto = nombresModosEs[modoRaw] || "✨ Especiales";
-      const mapaTexto = ev.map || "Mapa de evento";
+      const mapaRaw = ev.map || "Mapa de evento";
+      const mapaTexto = nombresMapasEs[mapaRaw] || mapaRaw;
+
 
       let resTexto = "PARTIDA";
       let colorBorde = "#3b425c";
