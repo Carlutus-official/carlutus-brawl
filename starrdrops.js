@@ -365,7 +365,6 @@ function abrirPanelDesarrollador() {
       <button onclick="devResetLimites()" style="background:#00d2ff; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🔄 Resetear Límite Diario (0/3)</button>
       <button onclick="devResetMisiones()" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎯 Resetear Misiones</button>
       <button onclick="devDarXpMaestria(500)" style="background:#ff9f1c; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎖️ +500 XP Maestría</button>
-      <button onclick="devDarXpMaestria(500)" style="background:#ff9f1c; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎖️ +500 XP Maestría</button>
       <button onclick="devResetMaestria()" style="background:#fe5e72; color:#fff; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🔄 Resetear Maestría (0 XP)</button>
       <button onclick="document.getElementById('panelDevFlotante').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px; cursor:pointer; margin-top:4px;">✖ Cerrar Panel</button>
     </div>
