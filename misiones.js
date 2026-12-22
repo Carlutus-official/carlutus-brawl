@@ -2,9 +2,10 @@ const MISIONES_UNICAS_DEF = [
   { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_leg", texto: "🌟 Compra 1 Starr Drop Legendario", meta: 1, premio: { creditos: 25, monedas: 100 }, descPremio: "25 Tickets 🎟️ y 100 Monedas 🪙" },
-  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (1250 XP)", meta: 775, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
-  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (4150 XP)", meta: 2400, premio: { monedas: 1000 }, descPremio: "1 Starr Drop Legendario 🌟 (1.000 🪙)" }
+  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (1.250 XP)", meta: 1250, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
+  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (4.150 XP)", meta: 4150, premio: { legendario: 1 }, descPremio: "1 Starr Drop Legendario 🌟" }
 ];
+
 
 const MISIONES_3DIAS_DEF = [
   { id: "c_brawldle", texto: "🧩 Acierta en 3 intentos o menos en Brawldle", meta: 1, premio: { monedas: 100 }, descPremio: "100 Monedas 🪙" },
@@ -86,31 +87,36 @@ function reclamarMision(tipo, id) {
     guardarProgresoStarr();
   }
 
-  const pantalla = document.getElementById("pantallaStarr");
-  if (pantalla) {
-    if (typeof starrAbierto !== "undefined") starrAbierto = true;
-    pantalla.style.display = "flex";
-    document.getElementById("estrellaGigante").style.display = "none";
-    document.getElementById("instruccionToques").style.display = "none";
-    document.getElementById("tituloRarezaStarr").innerText = "¡MISIÓN COMPLETADA!";
-    document.getElementById("tituloRarezaStarr").style.color = "#68fd58";
+  if (def.premio.legendario && typeof lanzarPantallaStarr === "function") {
+    lanzarPantallaStarr(4);
+  } else {
+    const pantalla = document.getElementById("pantallaStarr");
+    if (pantalla) {
+      if (typeof starrAbierto !== "undefined") starrAbierto = true;
+      pantalla.style.display = "flex";
+      document.getElementById("estrellaGigante").style.display = "none";
+      document.getElementById("instruccionToques").style.display = "none";
+      document.getElementById("tituloRarezaStarr").innerText = "¡MISIÓN COMPLETADA!";
+      document.getElementById("tituloRarezaStarr").style.color = "#68fd58";
 
-    const cajaFull = document.getElementById("cajaPremioFull");
-    cajaFull.style.display = "block";
-    cajaFull.style.borderColor = "#68fd58";
+      const cajaFull = document.getElementById("cajaPremioFull");
+      cajaFull.style.display = "block";
+      cajaFull.style.borderColor = "#68fd58";
 
-    let icono = "🎁";
-    if (def.premio.monedas && def.premio.creditos) icono = "🎟️🪙";
-    else if (def.premio.monedas) icono = "🪙";
-    else if (def.premio.creditos) icono = "🎟️";
+      let icono = "🎁";
+      if (def.premio.monedas && def.premio.creditos) icono = "🎟️🪙";
+      else if (def.premio.monedas) icono = "🪙";
+      else if (def.premio.creditos) icono = "🎟️";
 
-    document.getElementById("iconoPremioFull").innerText = icono;
-    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
+      document.getElementById("iconoPremioFull").innerText = icono;
+      document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
+    }
+    if (typeof tocarSonido === "function") tocarSonido("ganar");
   }
 
-  if (typeof tocarSonido === "function") tocarSonido("ganar");
   renderizarMisiones();
 }
+
 
 function revelarCartaMision(tipo, id) {
   const datos = obtenerEstadoMisiones();
