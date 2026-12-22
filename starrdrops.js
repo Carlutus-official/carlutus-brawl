@@ -362,6 +362,7 @@ function abrirPanelDesarrollador() {
     <div style="display:flex; flex-direction:column; gap:8px;">
       <button onclick="devDarRecursos(20, 5000, 2500)" style="background:#ffcc00; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎁 +20 Drops | +5000 🪙 | +2500 🎟️</button>
       <button onclick="devDesbloquearTodos()" style="background:#d850ff; color:#fff; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🌟 Desbloquear Todo el Álbum</button>
+      <button onclick="devResetMisiones()" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🎯 Resetear Misiones</button>
       <button onclick="devResetLimites()" style="background:#00d2ff; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🔄 Resetear Límite Diario (0/3)</button>
       <button onclick="document.getElementById('panelDevFlotante').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px; cursor:pointer; margin-top:4px;">✖ Cerrar Panel</button>
     </div>
