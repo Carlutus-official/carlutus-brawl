@@ -73,9 +73,33 @@ function reclamarMision(tipo, id) {
     guardarProgresoStarr();
   }
 
+  // Mostrar la recompensa a pantalla completa igual que en los Starr Drops
+  const pantalla = document.getElementById("pantallaStarr");
+  if (pantalla) {
+    if (typeof starrAbierto !== "undefined") starrAbierto = true;
+    pantalla.style.display = "flex";
+    document.getElementById("estrellaGigante").style.display = "none";
+    document.getElementById("instruccionToques").style.display = "none";
+    document.getElementById("tituloRarezaStarr").innerText = "¡MISIÓN COMPLETADA!";
+    document.getElementById("tituloRarezaStarr").style.color = "#68fd58";
+
+    const cajaFull = document.getElementById("cajaPremioFull");
+    cajaFull.style.display = "block";
+    cajaFull.style.borderColor = "#68fd58";
+
+    let icono = "🎁";
+    if (def.premio.monedas && def.premio.creditos) icono = "🎟️🪙";
+    else if (def.premio.monedas) icono = "🪙";
+    else if (def.premio.creditos) icono = "🎟️";
+
+    document.getElementById("iconoPremioFull").innerText = icono;
+    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.3rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
+  }
+
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   renderizarMisiones();
 }
+
 
 function revelarCartaMision(tipo, id) {
   const datos = obtenerEstadoMisiones();
