@@ -1,40 +1,33 @@
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
 function tocarSonido(tipo) {
-  if (!document.getElementById("chkSonido").checked) return;
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-  const ahora = audioCtx.currentTime;
-
-  if (tipo === "tic") {
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(520, ahora);
-    osc.frequency.exponentialRampToValueAtTime(140, ahora + 0.04);
-    gain.gain.setValueAtTime(0.12, ahora);
-    gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.04);
-    osc.start(ahora); osc.stop(ahora + 0.04);
-  } else if (tipo === "dado") {
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(300 + Math.random() * 400, ahora);
-    gain.gain.setValueAtTime(0.1, ahora);
-    gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.06);
-    osc.start(ahora); osc.stop(ahora + 0.06);
-  } else if (tipo === "ganar") {
-    [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = "square";
-      o.frequency.setValueAtTime(freq, ahora + idx * 0.08);
-      g.gain.setValueAtTime(0.09, ahora + idx * 0.08);
-      g.gain.exponentialRampToValueAtTime(0.001, ahora + idx * 0.08 + 0.25);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(ahora + idx * 0.08); o.stop(ahora + idx * 0.08 + 0.25);
-    });
-  }
+  const chk = document.getElementById("chkSonido");
+  if (chk && !chk.checked) return;
+  try {
+    if (typeof audioCtx === "undefined") {
+      window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const ahora = audioCtx.currentTime;
+    if (tipo === "tic") {
+      osc.frequency.setValueAtTime(520, ahora);
+      gain.gain.setValueAtTime(0.08, ahora);
+      osc.start(ahora);
+      osc.stop(ahora + 0.05);
+    } else if (tipo === "ganar") {
+      osc.frequency.setValueAtTime(580, ahora);
+      osc.frequency.exponentialRampToValueAtTime(880, ahora + 0.18);
+      gain.gain.setValueAtTime(0.12, ahora);
+      osc.start(ahora);
+      osc.stop(ahora + 0.22);
+    }
+  } catch (e) {}
 }
+
 
 function cambiarEstiloMusica() {
   const audio = document.getElementById("reproductorBrawl");
