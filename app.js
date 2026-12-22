@@ -383,5 +383,28 @@ async function actualizarSubsYouTube() {
   } catch (e) {}
 }
 
+// --- ARRANCAR MÚSICA AUTOMÁTICAMENTE AL ENTRAR O AL PRIMER TOQUE ---
+function iniciarMusicaAutomatica() {
+  const audio = document.getElementById("reproductorBrawl");
+  const select = document.getElementById("selectMusica");
+  if (!audio || !select || select.value === "off") return;
+
+  if (!audio.src || !audio.src.includes(select.value)) {
+    audio.src = `musica/${select.value}.mp3`;
+    audio.volume = 0.25;
+  }
+
+  audio.play().then(() => {
+    document.removeEventListener("click", iniciarMusicaAutomatica);
+    document.removeEventListener("touchstart", iniciarMusicaAutomatica);
+  }).catch(() => {
+    // Si el navegador la bloquea al cargar, sonará en el primer toque del usuario
+  });
+}
+
+window.addEventListener("load", iniciarMusicaAutomatica);
+document.addEventListener("click", iniciarMusicaAutomatica);
+document.addEventListener("touchstart", iniciarMusicaAutomatica);
+
 actualizarSubsYouTube();
 setInterval(actualizarSubsYouTube, 15000);
