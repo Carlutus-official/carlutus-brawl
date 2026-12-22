@@ -173,7 +173,7 @@ const nombresModosEs = {
 async function cargarBattleLogJugador(tagLimpio) {
   const cont = document.getElementById("listaBattleLog");
   if (!cont) return;
-  cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">⏳ Cargando últimas 25 partidas...</div>`;
+  cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">⏳ Cargando últimas 24 partidas...</div>`;
 
   try {
     const resp = await fetch(`/api/battlelog/${encodeURIComponent(tagLimpio)}`);
@@ -183,11 +183,12 @@ async function cargarBattleLogJugador(tagLimpio) {
     }
 
     const data = await resp.json();
-    const partidas = (data.items || []).slice(0, 25);
+    const partidas = (data.items || []).slice(0, 24);
     if (partidas.length === 0) {
       cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">Sin partidas recientes registradas.</div>`;
       return;
     }
+
 
     cont.innerHTML = partidas.map(item => {
       const b = item.battle || {};
