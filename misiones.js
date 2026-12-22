@@ -1,14 +1,17 @@
 const MISIONES_UNICAS_DEF = [
   { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
-  { id: "u_leg", texto: "🌟 Compra 1 Starr Drop Legendario", meta: 1, premio: { creditos: 25, monedas: 100 }, descPremio: "25 Tickets 🎟️ y 100 Monedas 🪙" }
+  { id: "u_leg", texto: "🌟 Compra 1 Starr Drop Legendario", meta: 1, premio: { creditos: 25, monedas: 100 }, descPremio: "25 Tickets 🎟️ y 100 Monedas 🪙" },
+  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (775 XP)", meta: 775, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
+  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (2.400 XP)", meta: 2400, premio: { monedas: 1000 }, descPremio: "1 Starr Drop Legendario 🌟 (1.000 🪙)" }
 ];
 
 const MISIONES_3DIAS_DEF = [
   { id: "c_brawldle", texto: "🧩 Acierta en 3 intentos o menos en Brawldle", meta: 1, premio: { monedas: 100 }, descPremio: "100 Monedas 🪙" },
   { id: "c_abrir5", texto: "🎁 Abre 5 Starr Drops", meta: 5, premio: { creditos: 25 }, descPremio: "25 Tickets 🎟️" },
   { id: "c_racha7", texto: "📈 Consigue una racha de 7 en ¿Quién tiene más copas?", meta: 7, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
-  { id: "c_comprar4", texto: "🛒 Compra 4 Starr Drops normales", meta: 4, premio: { monedas: 75 }, descPremio: "75 Monedas 🪙" }
+  { id: "c_comprar4", texto: "🛒 Compra 4 Starr Drops normales", meta: 4, premio: { monedas: 75 }, descPremio: "75 Monedas 🪙" },
+  { id: "c_xp300", texto: "🎖️ Consigue 300 puntos de Maestría (XP)", meta: 300, premio: { drops: 1, monedas: 100 }, descPremio: "1 Starr Drop 🎁 y 100 Monedas 🪙" }
 ];
 
 const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
@@ -17,16 +20,26 @@ function obtenerEstadoMisiones() {
   const ahora = Date.now();
   let datos = JSON.parse(localStorage.getItem("carlutusMisiones") || "null");
 
+  const baseUnicas = {
+    u_tag: { prog: 0, ok: false }, u_foto: { prog: 0, ok: false }, u_leg: { prog: 0, ok: false },
+    u_oro1: { prog: 0, ok: false }, u_mitico2: { prog: 0, ok: false }
+  };
+  const baseCiclo = {
+    c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false },
+    c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false }, c_xp300: { prog: 0, ok: false }
+  };
+
   if (!datos) {
-    datos = {
-      unicas: { u_tag: { prog: 0, ok: false }, u_foto: { prog: 0, ok: false }, u_leg: { prog: 0, ok: false } },
-      cicloInicio: ahora,
-      ciclo: { c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false }, c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false } }
-    };
+    datos = { unicas: baseUnicas, cicloInicio: ahora, ciclo: baseCiclo };
     localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
-  } else if (ahora - datos.cicloInicio >= TRES_DIAS_MS) {
-    datos.cicloInicio = ahora;
-    datos.ciclo = { c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false }, c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false } };
+  } else {
+    Object.keys(baseUnicas).forEach(k => { if (!datos.unicas[k]) datos.unicas[k] = baseUnicas[k]; });
+    if (ahora - datos.cicloInicio >= TRES_DIAS_MS) {
+      datos.cicloInicio = ahora;
+      datos.ciclo = baseCiclo;
+    } else {
+      Object.keys(baseCiclo).forEach(k => { if (!datos.ciclo[k]) datos.ciclo[k] = baseCiclo[k]; });
+    }
     localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
   }
   return datos;
@@ -73,7 +86,6 @@ function reclamarMision(tipo, id) {
     guardarProgresoStarr();
   }
 
-  // Mostrar la recompensa a pantalla completa igual que en los Starr Drops
   const pantalla = document.getElementById("pantallaStarr");
   if (pantalla) {
     if (typeof starrAbierto !== "undefined") starrAbierto = true;
@@ -93,13 +105,12 @@ function reclamarMision(tipo, id) {
     else if (def.premio.creditos) icono = "🎟️";
 
     document.getElementById("iconoPremioFull").innerText = icono;
-    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.3rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
+    document.getElementById("textoPremioFull").innerHTML = `<span style="font-size:1.2rem; color:#ccc;">¡RECOMPENSA DE MISIÓN!</span><br><span style="color:#ffcc00; font-size:2.1rem;">+${def.descPremio}</span>`;
   }
 
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   renderizarMisiones();
 }
-
 
 function revelarCartaMision(tipo, id) {
   const datos = obtenerEstadoMisiones();
@@ -227,6 +238,19 @@ window.addEventListener("load", () => {
       const r = orig.apply(this, arguments);
       if (typeof holPuntos !== "undefined" && holPuntos > 0) registrarProgresoMision("c_racha7", holPuntos, true);
       return r;
+    };
+  }
+  if (typeof ganarXpMaestria === "function") {
+    const origXp = ganarXpMaestria;
+    ganarXpMaestria = function(cantidad, motivo) {
+      const res = origXp.apply(this, arguments);
+      const est = (typeof obtenerDatosMaestria === "function") ? obtenerDatosMaestria() : null;
+      if (est) {
+        registrarProgresoMision("u_oro1", est.xp, true);
+        registrarProgresoMision("u_mitico2", est.xp, true);
+        registrarProgresoMision("c_xp300", cantidad, false);
+      }
+      return res;
     };
   }
 });
