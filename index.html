@@ -49,32 +49,26 @@
     </div>
     <button class="btn-desconectar" onclick="desactivarModoCuenta()">✖ Usar todos los del juego</button>
   </div>
-
-  <div class="controles-top">
-    <label><input type="checkbox" id="chkNoRepetir" checked> Eliminar al salir</label>
-    <label><input type="checkbox" id="chkSonido" checked> Efectos</label>
-    <label style="display:inline-flex; align-items:center; gap:5px;">🎵
-      <select id="selectMusica" onchange="cambiarEstiloMusica()" style="background:#0f1322; color:#fff; border:1px solid #00d2ff; border-radius:6px; padding:3px 6px; font-family:inherit;">
-        <option value="draco" selected>🐉 A Draco Tale</option>
-        <option value="melodie">🎤 Melodie's Melody</option>
-        <option value="circo">🎪 Bizarre Circus</option>
-        <option value="halloween">🎃 Brawl-o-Ween</option>
-        <option value="brawlidays">❄️ Brawlidays 2020</option>
-        <option value="starrnova">🌟 Starr Nova</option>
-        <option value="thunder">🐸 Thunder Frogs</option>
-        <option value="duolingo">🦉 Brawl x Duolingo</option>
-        <option value="alli">🐊 Alli Alligator</option>
-        <option value="mandy">🍭 Mandy's Candy</option>
-        <option value="swamp">💘 Swamp of Love</option>
-        <option value="off">🔇 Apagada</option>
-        <button id="btnAutoMusica" onclick="alternarAutoMusica()" title="Reproducción automática de la siguiente canción" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:5px 9px; font-family:inherit; font-size:0.78rem; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000; vertical-align:middle;">🔁 Auto: ON</button>
-      </select>
-      <button onclick="siguienteCancion()" title="Siguiente canción" style="background:#00d2ff; color:#000; border:1px solid #000; border-radius:6px; padding:2px 7px; cursor:pointer;">⏭️</button>
-      <button id="btnAutoMusica" onclick="alternarAutoMusica()" title="Reproducción automática de la siguiente canción" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:4px 8px; font-family:inherit; font-size:0.75rem; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000; vertical-align:middle;">🔁 Auto: ON</button>
-      <input type="range" min="0" max="1" step="0.05" value="0.25" oninput="cambiarVolumenMusica(this.value)" title="Volumen" style="width:65px; cursor:pointer;">
-    </label>
-    <button class="btn-reset" onclick="reiniciarSesion()">🔄 Reiniciar</button>
+  <div style="display:inline-flex; align-items:center; gap:5px;">🎵
+    <select id="selectMusica" onchange="cambiarEstiloMusica()" style="background:#0f1322; color:#fff; border:1px solid #00d2ff; border-radius:6px; padding:3px 6px; font-family:inherit;">
+      <option value="draco" selected>🐉 A Draco Tale</option>
+      <option value="melodie">🎤 Melodie's Melody</option>
+      <option value="circo">🎪 Bizarre Circus</option>
+      <option value="halloween">🎃 Brawl-o-Ween</option>
+      <option value="brawlidays">❄️ Brawlidays 2020</option>
+      <option value="starrnova">🌟 Starr Nova</option>
+      <option value="thunder">🐸 Thunder Frogs</option>
+      <option value="duolingo">🦉 Brawl x Duolingo</option>
+      <option value="alli">🐊 Alli Alligator</option>
+      <option value="mandy">🍭 Mandy's Candy</option>
+      <option value="swamp">💘 Swamp of Love</option>
+      <option value="off">🔇 Apagada</option>
+    </select>
+    <button onclick="siguienteCancion()" title="Siguiente canción" style="background:#00d2ff; color:#000; border:1px solid #000; border-radius:6px; padding:2px 7px; cursor:pointer;">⏭️</button>
+    <button id="btnAutoMusica" onclick="alternarAutoMusica()" title="Reproducción automática de la siguiente canción" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:4px 8px; font-family:inherit; font-size:0.75rem; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000; vertical-align:middle;">🔁 Auto: ON</button>
+    <input type="range" min="0" max="1" step="0.05" value="0.25" oninput="cambiarVolumenMusica(this.value)" title="Volumen" style="width:65px; cursor:pointer;">
   </div>
+
 
   <div class="contenedor-ruletas">
     <div class="columna">
