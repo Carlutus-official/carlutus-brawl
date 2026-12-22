@@ -408,3 +408,50 @@ document.addEventListener("touchstart", iniciarMusicaAutomatica);
 
 actualizarSubsYouTube();
 setInterval(actualizarSubsYouTube, 15000);
+
+// --- REPRODUCCIÓN AUTOMÁTICA DE MÚSICA (ESTILO YOUTUBE) ---
+let autoMusicaActivo = localStorage.getItem("carlutusAutoMusica") !== "false";
+
+function actualizarVisualAutoMusica() {
+  const btn = document.getElementById("btnAutoMusica");
+  const audio = document.getElementById("reproductorBrawl");
+  if (btn) {
+    btn.innerText = autoMusicaActivo ? "🔁 Auto: ON" : "🔁 Auto: OFF";
+    btn.style.background = autoMusicaActivo ? "#68fd58" : "#3b425c";
+    btn.style.color = autoMusicaActivo ? "#000" : "#ccc";
+  }
+  if (audio) {
+    audio.loop = !autoMusicaActivo;
+  }
+}
+
+function alternarAutoMusica() {
+  autoMusicaActivo = !autoMusicaActivo;
+  localStorage.setItem("carlutusAutoMusica", autoMusicaActivo);
+  actualizarVisualAutoMusica();
+  if (typeof tocarSonido === "function") tocarSonido("tic");
+}
+
+window.addEventListener("load", () => {
+  actualizarVisualAutoMusica();
+  const audio = document.getElementById("reproductorBrawl");
+  const select = document.getElementById("selectMusica");
+
+  if (audio && select) {
+    audio.addEventListener("ended", () => {
+      if (!autoMusicaActivo || select.value === "off") return;
+
+      // Buscar todas las canciones válidas (excluyendo "off")
+      const canciones = Array.from(select.options).filter(op => op.value !== "off");
+      if (canciones.length === 0) return;
+
+      const idxActual = canciones.findIndex(op => op.value === select.value);
+      const siguiente = canciones[(idxActual + 1) % canciones.length];
+
+      select.value = siguiente.value;
+      audio.src = `musica/${siguiente.value}.mp3`;
+      audio.volume = 0.25;
+      audio.play().catch(() => {});
+    });
+  }
+});
