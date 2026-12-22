@@ -2,8 +2,8 @@ const MISIONES_UNICAS_DEF = [
   { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_leg", texto: "🌟 Compra 1 Starr Drop Legendario", meta: 1, premio: { creditos: 25, monedas: 100 }, descPremio: "25 Tickets 🎟️ y 100 Monedas 🪙" },
-  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (775 XP)", meta: 775, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
-  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (2.400 XP)", meta: 2400, premio: { monedas: 1000 }, descPremio: "1 Starr Drop Legendario 🌟 (1.000 🪙)" }
+  { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (1250 XP)", meta: 775, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
+  { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (4150 XP)", meta: 2400, premio: { monedas: 1000 }, descPremio: "1 Starr Drop Legendario 🌟 (1.000 🪙)" }
 ];
 
 const MISIONES_3DIAS_DEF = [
