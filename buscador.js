@@ -148,3 +148,110 @@ function descargarFotoPerfil() {
     alert("⚠️ No se pudo generar la imagen en este navegador.");
   });
 }
+
+// --- HISTORIAL DE ÚLTIMAS 25 PARTIDAS (BATTLE LOG) ---
+const nombresModosEs = {
+  gemGrab: "💎 Atrapagemas",
+  showdown: "💀 Supervivencia (Solo)",
+  duoShowdown: "👥 Supervivencia (Dúo)",
+  brawlBall: "⚽ Balón Brawl",
+  heist: "💰 Atraco",
+  bounty: "⭐ Caza Estelar",
+  knockout: "❌ Noqueo",
+  hotZone: "🚩 Zona Restringida",
+  arena: "🏟️ Arena",
+  hockeyBrawl: "🏒 Hockey Brawl",
+  brawlHockey: "🏒 Hockey Brawl",
+  wipeout: "💥 Destrucción",
+  brawlBall5V5: "🖐️ Modos 5vs5",
+  gemGrab5V5: "🖐️ Modos 5vs5",
+  knockout5V5: "🖐️ Modos 5vs5",
+  wipeout5V5: "🖐️ Modos 5vs5",
+  duels: "⚔️ Duelos"
+};
+
+async function cargarBattleLogJugador(tagLimpio) {
+  const cont = document.getElementById("listaBattleLog");
+  if (!cont) return;
+  cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">⏳ Cargando últimas 25 partidas...</div>`;
+
+  try {
+    const resp = await fetch(`/api/battlelog/${encodeURIComponent(tagLimpio)}`);
+    if (!resp.ok) {
+      cont.innerHTML = `<div style="color:#ff5e5e; font-size:0.9rem;">⚠️ No se pudo cargar el historial de partidas.</div>`;
+      return;
+    }
+
+    const data = await resp.json();
+    const partidas = (data.items || []).slice(0, 25);
+    if (partidas.length === 0) {
+      cont.innerHTML = `<div style="color:#8fa1d1; font-size:0.9rem;">Sin partidas recientes registradas.</div>`;
+      return;
+    }
+
+    cont.innerHTML = partidas.map(item => {
+      const b = item.battle || {};
+      const ev = item.event || {};
+      const modoRaw = ev.mode || b.mode || "unknown";
+      const modoTexto = nombresModosEs[modoRaw] || `✨ Especiales (${modoRaw})`;
+      const mapaTexto = ev.map || "Mapa de evento";
+
+      let resTexto = "PARTIDA";
+      let colorBorde = "#3b425c";
+      let colorTexto = "#fff";
+
+      if (b.result === "victory") {
+        resTexto = "VICTORIA";
+        colorBorde = "#68fd58";
+        colorTexto = "#68fd58";
+      } else if (b.result === "defeat") {
+        resTexto = "DERROTA";
+        colorBorde = "#ff3b3b";
+        colorTexto = "#ff3b3b";
+      } else if (b.result === "draw") {
+        resTexto = "EMPATE";
+        colorBorde = "#ffcc00";
+        colorTexto = "#ffcc00";
+      } else if (typeof b.rank === "number") {
+        resTexto = `PUESTO #${b.rank}`;
+        colorBorde = b.rank <= 4 ? "#68fd58" : "#ff3b3b";
+        colorTexto = b.rank <= 4 ? "#68fd58" : "#ff3b3b";
+      }
+
+      let copasHtml = "";
+      if (typeof b.trophyChange === "number" && b.trophyChange !== 0) {
+        const signo = b.trophyChange > 0 ? "+" : "";
+        const colCopas = b.trophyChange > 0 ? "#ffcc00" : "#ff5e5e";
+        copasHtml = `<span style="color:${colCopas}; font-weight:bold; font-size:0.85rem;">${signo}${b.trophyChange} 🏆</span>`;
+      }
+
+      const esMvp = b.starPlayer && b.starPlayer.tag && b.starPlayer.tag.replace("#", "") === tagLimpio;
+      const mvpHtml = esMvp ? `<span style="background:#ffcc00; color:#000; font-size:0.7rem; font-weight:bold; padding:2px 6px; border-radius:6px; margin-left:6px;">👑 MVP</span>` : "";
+
+      return `
+        <div style="background:#0f1322; border-left:5px solid ${colorBorde}; border-top:1px solid #222b45; border-right:1px solid #222b45; border-bottom:1px solid #222b45; border-radius:10px; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; text-align:left; gap:10px;">
+          <div>
+            <div style="font-size:0.95rem; font-weight:bold; color:#fff;">${modoTexto} ${mvpHtml}</div>
+            <div style="font-size:0.8rem; color:#8fa1d1; margin-top:2px;">🗺️ ${mapaTexto}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-size:0.9rem; font-weight:bold; color:${colorTexto};">${resTexto}</div>
+            <div style="margin-top:2px;">${copasHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } catch (e) {
+    cont.innerHTML = `<div style="color:#ff5e5e; font-size:0.9rem;">⚠️ Error de conexión al cargar el historial.</div>`;
+  }
+}
+
+if (typeof mostrarPerfil === "function") {
+  const origMostrarPerfilLog = mostrarPerfil;
+  mostrarPerfil = function(j) {
+    origMostrarPerfilLog.apply(this, arguments);
+    if (j && j.tag) {
+      cargarBattleLogJugador(j.tag.replace("#", "").trim().toUpperCase());
+    }
+  };
+}
