@@ -4,29 +4,39 @@ function tocarSonido(tipo) {
   const chk = document.getElementById("chkSonido");
   if (chk && !chk.checked) return;
   try {
-    if (typeof audioCtx === "undefined") {
-      window.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
     if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
     const ahora = audioCtx.currentTime;
+
     if (tipo === "tic") {
-      osc.frequency.setValueAtTime(520, ahora);
-      gain.gain.setValueAtTime(0.08, ahora);
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(320, ahora);
+      osc.frequency.exponentialRampToValueAtTime(110, ahora + 0.04);
+      gain.gain.setValueAtTime(0.18, ahora);
+      gain.gain.exponentialRampToValueAtTime(0.001, ahora + 0.045);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
       osc.start(ahora);
       osc.stop(ahora + 0.05);
     } else if (tipo === "ganar") {
-      osc.frequency.setValueAtTime(580, ahora);
-      osc.frequency.exponentialRampToValueAtTime(880, ahora + 0.18);
-      gain.gain.setValueAtTime(0.12, ahora);
-      osc.start(ahora);
-      osc.stop(ahora + 0.22);
+      const notas = [523.25, 659.25, 783.99, 1046.5];
+      notas.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ahora + i * 0.07);
+        gain.gain.setValueAtTime(0.15, ahora + i * 0.07);
+        gain.gain.exponentialRampToValueAtTime(0.001, ahora + i * 0.07 + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(ahora + i * 0.07);
+        osc.stop(ahora + i * 0.07 + 0.26);
+      });
     }
   } catch (e) {}
 }
+
 
 
 function cambiarEstiloMusica() {
