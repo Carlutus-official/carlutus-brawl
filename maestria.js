@@ -58,14 +58,19 @@ function entregarPremiosRangos(listaRangos) {
   let totalDrops = 0;
   let totalMonedas = 0;
   let totalTickets = 0;
+  let totalLegendarios = 0;
 
   listaRangos.forEach(r => {
     if (!r.premio) return;
     if (r.premio.drops) totalDrops += r.premio.drops;
     if (r.premio.monedas) totalMonedas += r.premio.monedas;
     if (r.premio.creditos) totalTickets += r.premio.creditos;
-    if (r.premio.legendario) totalMonedas += (r.premio.legendario * 1000);
+    if (r.premio.legendario) totalLegendarios += r.premio.legendario;
   });
+
+  if (totalLegendarios > 1) {
+    totalMonedas += (totalLegendarios - 1) * 1000;
+  }
 
   if (typeof starrEstado !== "undefined") {
     starrEstado.drops = (starrEstado.drops || 0) + totalDrops;
@@ -73,6 +78,11 @@ function entregarPremiosRangos(listaRangos) {
     starrEstado.creditos = (starrEstado.creditos || 0) + totalTickets;
     localStorage.setItem("carlutusStarr", JSON.stringify(starrEstado));
     if (typeof actualizarVistaStarr === "function") actualizarVistaStarr();
+  }
+
+  if (totalLegendarios > 0 && typeof lanzarPantallaStarr === "function") {
+    setTimeout(() => lanzarPantallaStarr(4), 350);
+    return;
   }
 
   const ultimoRango = listaRangos[listaRangos.length - 1];
@@ -99,6 +109,7 @@ function entregarPremiosRangos(listaRangos) {
 
   if (typeof tocarSonido === "function") tocarSonido("ganar");
 }
+
 
 function renderizarBarraMaestria(avisoXp = "") {
   const caja = document.getElementById("barraMaestriaGlobal");
