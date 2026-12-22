@@ -1,4 +1,3 @@
-// --- SISTEMA DE MISIONES DE @CARLUTUS ---
 const MISIONES_UNICAS_DEF = [
   { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
@@ -26,7 +25,6 @@ function obtenerEstadoMisiones() {
     };
     localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
   } else if (ahora - datos.cicloInicio >= TRES_DIAS_MS) {
-    // Reiniciar misiones de 3 días
     datos.cicloInicio = ahora;
     datos.ciclo = { c_brawldle: { prog: 0, ok: false }, c_abrir5: { prog: 0, ok: false }, c_racha7: { prog: 0, ok: false }, c_comprar4: { prog: 0, ok: false } };
     localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
@@ -79,6 +77,20 @@ function reclamarMision(tipo, id) {
   renderizarMisiones();
 }
 
+function revelarCartaMision(tipo, id) {
+  const datos = obtenerEstadoMisiones();
+  if (!datos[tipo] || !datos[tipo][id]) return;
+  if (datos[tipo][id].revelada) return;
+
+  const cartaEl = document.getElementById(`carta-${tipo}-${id}`);
+  if (cartaEl) cartaEl.classList.add("revelada");
+  if (typeof tocarSonido === "function") tocarSonido("ganar");
+
+  datos[tipo][id].revelada = true;
+  localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
+  setTimeout(renderizarMisiones, 650);
+}
+
 function renderizarMisiones() {
   const contUnicas = document.getElementById("listaMisionesUnicas");
   const contCiclo = document.getElementById("listaMisiones3Dias");
@@ -86,8 +98,6 @@ function renderizarMisiones() {
   if (!contUnicas || !contCiclo) return;
 
   const datos = obtenerEstadoMisiones();
-
-  // Calcular tiempo restante para los 3 días
   const restanteMs = Math.max(0, TRES_DIAS_MS - (Date.now() - datos.cicloInicio));
   const dias = Math.floor(restanteMs / (1000 * 60 * 60 * 24));
   const horas = Math.floor((restanteMs / (1000 * 60 * 60)) % 24);
@@ -95,6 +105,8 @@ function renderizarMisiones() {
 
   const pintarFila = (def, estado, tipo) => {
     const listo = estado.prog >= def.meta;
+    const estaRevelada = Boolean(estado.revelada || estado.prog > 0 || estado.ok);
+
     let botonHtml = `<span style="color:#8fa1d1; font-size:0.85rem;">${estado.prog} / ${def.meta}</span>`;
     if (estado.ok) {
       botonHtml = `<span style="color:#68fd58; font-weight:bold;">✅ RECLAMADO</span>`;
@@ -102,13 +114,22 @@ function renderizarMisiones() {
       botonHtml = `<button onclick="reclamarMision('${tipo}', '${def.id}')" style="background:#68fd58; color:#000; border:2px solid #000; border-radius:8px; padding:5px 10px; font-weight:bold; cursor:pointer; box-shadow:0 2px 0 #000;">🎁 RECLAMAR</button>`;
     }
 
+    const colorBordeDorso = estado.ok ? "#333" : (listo ? "#68fd58" : "#2a3559");
+
     return `
-      <div style="background:#0f1322; border:2px solid ${estado.ok ? '#333' : (listo ? '#68fd58' : '#2a3559')}; border-radius:10px; padding:10px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; gap:10px; text-align:left; opacity:${estado.ok ? '0.6' : '1'};">
-        <div>
-          <div style="font-size:0.95rem; color:#fff;">${def.texto}</div>
-          <div style="font-size:0.8rem; color:#ffcc00; margin-top:3px;">Recompensa: <b>${def.descPremio}</b></div>
+      <div id="carta-${tipo}-${def.id}" class="mision-flip-wrap ${estaRevelada ? 'revelada' : ''}">
+        <div class="mision-flip-inner">
+          <div class="mision-cara-frente" onclick="revelarCartaMision('${tipo}', '${def.id}')">
+            🎁 ¡NUEVA MISIÓN! — TOCA PARA REVELAR ❓
+          </div>
+          <div class="mision-cara-dorso" style="border-color:${colorBordeDorso}; opacity:${estado.ok ? '0.6' : '1'};">
+            <div>
+              <div style="font-size:0.95rem; color:#fff;">${def.texto}</div>
+              <div style="font-size:0.8rem; color:#ffcc00; margin-top:3px;">Recompensa: <b>${def.descPremio}</b></div>
+            </div>
+            <div style="flex-shrink:0;">${botonHtml}</div>
+          </div>
         </div>
-        <div style="flex-shrink:0;">${botonHtml}</div>
       </div>
     `;
   };
@@ -120,90 +141,68 @@ function renderizarMisiones() {
 function devResetMisiones() {
   localStorage.removeItem("carlutusMisiones");
   renderizarMisiones();
-  alert("✅ Todas las misiones (únicas y de 3 días) se han reiniciado a 0.");
+  alert("✅ Todas las misiones se han reiniciado y vuelto a envolver como regalos.");
 }
 
 setTimeout(renderizarMisiones, 400);
 
-// --- CONEXIÓN AUTOMÁTICA CON EL RESTO DE ARCHIVOS ---
 window.addEventListener("load", () => {
-  // 1. Consultar perfil #Tag
   if (typeof mostrarPerfil === "function") {
-    const origMostrarPerfil = mostrarPerfil;
-    mostrarPerfil = function(j) {
-      registrarProgresoMision("u_tag", 1);
-      return origMostrarPerfil.apply(this, arguments);
-    };
+    const orig = mostrarPerfil;
+    mostrarPerfil = function(j) { registrarProgresoMision("u_tag", 1); return orig.apply(this, arguments); };
   }
-
-  // 2. Descargar foto del perfil
   if (typeof descargarFotoPerfil === "function") {
-    const origDescargarFoto = descargarFotoPerfil;
-    descargarFotoPerfil = function() {
-      registrarProgresoMision("u_foto", 1);
-      return origDescargarFoto.apply(this, arguments);
-    };
+    const orig = descargarFotoPerfil;
+    descargarFotoPerfil = function() { registrarProgresoMision("u_foto", 1); return orig.apply(this, arguments); };
   }
-
-  // 3. Abrir Starr Drop
   if (typeof intentarAbrirStarrDrop === "function") {
-    const origAbrirStarr = intentarAbrirStarrDrop;
+    const orig = intentarAbrirStarrDrop;
     intentarAbrirStarrDrop = function() {
-      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      const res = origAbrirStarr.apply(this, arguments);
-      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
-      if (despues < antes) registrarProgresoMision("c_abrir5", 1);
-      return res;
+      const a = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
+      const r = orig.apply(this, arguments);
+      const d = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
+      if (d < a) registrarProgresoMision("c_abrir5", 1);
+      return r;
     };
   }
-
-  // 4. Comprar Starr Drop normal
   if (typeof comprarStarrNormal === "function") {
-    const origComprarNormal = comprarStarrNormal;
+    const orig = comprarStarrNormal;
     comprarStarrNormal = function() {
-      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      const res = origComprarNormal.apply(this, arguments);
-      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      if (despues < antes) registrarProgresoMision("c_comprar4", 1);
-      return res;
+      const a = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      const r = orig.apply(this, arguments);
+      const d = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      if (d < a) registrarProgresoMision("c_comprar4", 1);
+      return r;
     };
   }
-
-  // 5. Comprar Starr Drop Legendario
   if (typeof comprarLegendario === "function") {
-    const origComprarLeg = comprarLegendario;
+    const orig = comprarLegendario;
     comprarLegendario = function() {
-      const antes = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      const res = origComprarLeg.apply(this, arguments);
-      const despues = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
-      if (despues < antes) registrarProgresoMision("u_leg", 1);
-      return res;
+      const a = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      const r = orig.apply(this, arguments);
+      const d = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+      if (d < a) registrarProgresoMision("u_leg", 1);
+      return r;
     };
   }
-
-  // 6. Brawldle en 3 intentos o menos
   if (typeof probarIntentoBrawldle === "function") {
-    const origBrawldle = probarIntentoBrawldle;
+    const orig = probarIntentoBrawldle;
     probarIntentoBrawldle = function() {
-      const rachaAntes = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
-      const res = origBrawldle.apply(this, arguments);
-      const rachaDespues = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
-      if (rachaDespues > rachaAntes && typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3) {
+      const rAntes = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
+      const r = orig.apply(this, arguments);
+      const rDespues = (typeof brawldleRacha !== "undefined") ? brawldleRacha : 0;
+      if (rDespues > rAntes && typeof brawldleIntentos !== "undefined" && brawldleIntentos <= 3) {
         registrarProgresoMision("c_brawldle", 1);
       }
-      return res;
+      return r;
     };
   }
-
-  // 7. Racha en ¿Quién tiene más copas?
   if (typeof responderHoL === "function") {
-    const origHoL = responderHoL;
-    responderHoL = function(eleccion) {
-      const res = origHoL.apply(this, arguments);
-      if (typeof holPuntos !== "undefined" && holPuntos > 0) {
-        registrarProgresoMision("c_racha7", holPuntos, true);
-      }
-      return res;
+    const orig = responderHoL;
+    responderHoL = function() {
+      const r = orig.apply(this, arguments);
+      if (typeof holPuntos !== "undefined" && holPuntos > 0) registrarProgresoMision("c_racha7", holPuntos, true);
+      return r;
     };
   }
 });
