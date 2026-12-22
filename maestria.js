@@ -26,7 +26,8 @@ const RANGOS_MAESTRIA = [
   { nombre: "MAESTRO", minXp: 5000, color: "#d850ff", icono: "👑", premio: { legendario: 2, creditos: 200 }, desc: "2 Starr Drops Legendarios 🌟 y 200 Tickets 🎟️" }
 ];
 
-const XP_POR_RAREZA_DROP =;
+const XP_POR_RAREZA_DROP = new Array(10, 15, 25, 35, 50, 80);
+
 
 function obtenerDatosMaestria() {
   return JSON.parse(localStorage.getItem("carlutusMaestria") || "null") || { xp: 0, nivelIdx: 0 };
