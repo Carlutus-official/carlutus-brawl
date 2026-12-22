@@ -1,5 +1,4 @@
 import os
-import re
 import json
 import http.server
 import urllib.request
@@ -30,30 +29,25 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
                 self.send_response(403)
                 self.end_headers()
 
-                elif parsed.path == "/api/subs":
+        elif parsed.path == "/api/subs":
             try:
-                yt_host = ".".join(["www", "youtube", "com"])
-                req = urllib.request.Request(f"https://{yt_host}/@Carlutus", headers={
-                    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-                    "Accept-Language": "es-ES,es;q=0.9",
-                    "Cookie": "CONSENT=YES+cb.20210328-17-p0.es+FX+667"
+                api_host = ".".join(["api", "nextcounts", "com"])
+                req = urllib.request.Request(f"https://{api_host}/api/youtube/channel/carlutus", headers={
+                    "User-Agent": "Mozilla/5.0"
                 })
                 with urllib.request.urlopen(req, timeout=8) as resp:
-                    html = resp.read().decode("utf-8", errors="ignore")
-                    match = re.search(r'"subscriberCountText":\{"simpleText":"([^"]+)"\}', html)
-                    if not match:
-                        match = re.search(r'(\d[\d.,\s]*[KkMm]?\s*suscriptores)', html, re.IGNORECASE)
-                    subs = match.group(1) if match else "---"
+                    data = json.loads(resp.read().decode("utf-8"))
+                    count = data.get("subcount") or data.get("verifiedSubCount")
+                    subs_txt = f"{int(count):,}".replace(",", ".") + " SUBS" if count is not None else "---"
                     self.send_response(200)
                     self.send_header("Content-Type", "application/json")
                     self.end_headers()
-                    self.wfile.write(json.dumps({"subs": subs}).encode("utf-8"))
+                    self.wfile.write(json.dumps({"subs": subs_txt}).encode("utf-8"))
             except Exception:
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json")
                 self.end_headers()
                 self.wfile.write(b'{"subs": "---"}')
-
                 
         elif parsed.path == "/api/brawlers":
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
