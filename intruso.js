@@ -5,6 +5,8 @@ let intrusoCorrecto = "";
 let intrusoExplicacionFallo = "";
 let mapaFotosIntruso = {};
 
+const MODO_ROTACION_HOY = (new Date().getDate() % 2 === 1) ? "silueta" : "intruso";
+
 const DATOS_EXTRA_INTRUSO = {
   "Shelly": { rol: "Destructor", anio: "2017" }, "Nita": { rol: "Destructor", anio: "2017" },
   "Colt": { rol: "Destructor", anio: "2017" }, "Bull": { rol: "Tanque", anio: "2017" },
@@ -97,6 +99,20 @@ function actualizarContadorIntruso() {
   el.innerText = `Partidas hoy: ${jugadas} / 3`;
 }
 
+function aplicarCabeceraRotacion() {
+  const caja = document.getElementById("gridIntruso")?.parentElement;
+  if (!caja) return;
+  const h2 = caja.querySelector("h2");
+  const desc = caja.querySelector("p");
+
+  if (MODO_ROTACION_HOY === "silueta") {
+    if (h2) h2.innerHTML = `🕵️‍♂️ ADIVINA LA SILUETA <span style="font-size:0.72rem; background:#ff9f1c; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
+    if (desc) desc.innerHTML = `Mira la sombra oscura y adivina qué Brawler es entre 4 opciones. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+  } else {
+    if (h2) h2.innerHTML = `🧩 EL INTRUSO <span style="font-size:0.72rem; background:#00d2ff; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
+  }
+}
+
 function resetearIntrusoTotal() {
   localStorage.removeItem("carlutusLimitesIntruso");
   intrusoActivo = false;
@@ -105,14 +121,14 @@ function resetearIntrusoTotal() {
   actualizarContadorIntruso();
 }
 
-function iniciarPartidaIntruso() {
+async function iniciarPartidaIntruso() {
   const datos = obtenerPartidasIntrusoHoy();
   if (datos.jugadas >= 3 && !intrusoActivo) {
-    alert("⏳ Ya has jugado tus 3 partidas de El Intruso hoy. ¡Vuelve mañana!");
+    alert("⏳ Ya has jugado tus 3 partidas del minijuego rotativo hoy. ¡Vuelve mañana para el siguiente modo!");
     return;
   }
 
-  cargarFotosIntruso();
+  await cargarFotosIntruso();
 
   if (!intrusoActivo) {
     guardarPartidaIntrusoHoy();
@@ -125,9 +141,95 @@ function iniciarPartidaIntruso() {
   if (rachaEl) rachaEl.innerText = `🔥 Racha actual: ${intrusoRacha}`;
 
   const msgEl = document.getElementById("mensajeIntruso");
-  if (msgEl) msgEl.innerText = "👀 3 comparten Calidad, Rol o Año... ¡Toca al INTRUSO!";
+  if (MODO_ROTACION_HOY === "silueta") {
+    if (msgEl) msgEl.innerText = "🕵️‍♂️ ¿Quién se esconde detrás de esta sombra?";
+    generarRondaSilueta();
+  } else {
+    if (msgEl) msgEl.innerText = "👀 3 comparten Calidad, Rol o Año... ¡Toca al INTRUSO!";
+    generarRondaIntruso();
+  }
+}
 
-  generarRondaIntruso();
+function generarRondaSilueta() {
+  const grid = document.getElementById("gridIntruso");
+  if (!grid) return;
+
+  const baseStarr = (typeof obtenerTodosLosBrawlersStarr === "function") ? obtenerTodosLosBrawlersStarr() : [];
+  const conFoto = baseStarr.filter(b => obtenerFotoPorNombreIntruso(b.nombre) !== "");
+  if (conFoto.length < 4) return;
+
+  const mezclados = [...conFoto].sort(() => Math.random() - 0.5).slice(0, 4);
+  const ganador = mezclados[0];
+  intrusoCorrecto = ganador.nombre;
+  const urlSilueta = obtenerFotoPorNombreIntruso(ganador.nombre);
+  const opciones = [...mezclados].sort(() => Math.random() - 0.5);
+
+  grid.innerHTML = `
+    <div style="grid-column: span 2; background:#0b0f1d; border:2px solid #2a3559; border-radius:14px; padding:16px; text-align:center;">
+      <img id="imgSiluetaActual" src="${urlSilueta}" alt="Silueta" style="width:125px; height:125px; object-fit:contain; filter:brightness(0) drop-shadow(0 0 8px rgba(0,210,255,0.5)); transition:filter 0.4s ease;">
+    </div>
+    ${opciones.map(op => `
+      <button onclick="elegirOpcionSilueta(this, '${op.nombre.replace(/'/g, "\\'")}')"
+              style="background:#0f1322; color:#fff; border:2.5px solid #2a3559; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; font-size:0.95rem; cursor:pointer; transition:all 0.2s;"
+              onmouseover="if(!this.dataset.respondido){this.style.borderColor='#00d2ff';}"
+              onmouseout="if(!this.dataset.respondido){this.style.borderColor='#2a3559';}">
+        ${op.nombre}
+      </button>
+    `).join("")}
+  `;
+}
+
+function elegirOpcionSilueta(btnEl, nombreElegido) {
+  if (!intrusoActivo || intrusoBloqueadoClic) return;
+  intrusoBloqueadoClic = true;
+
+  const grid = document.getElementById("gridIntruso");
+  const msgEl = document.getElementById("mensajeIntruso");
+  const rachaEl = document.getElementById("rachaIntrusoTxt");
+  const imgSil = document.getElementById("imgSiluetaActual");
+
+  if (btnEl) btnEl.dataset.respondido = "true";
+  if (imgSil) imgSil.style.filter = "brightness(1) drop-shadow(0 0 14px #ffcc00)";
+
+  if (nombreElegido === intrusoCorrecto) {
+    if (btnEl) {
+      btnEl.style.borderColor = "#68fd58";
+      btnEl.style.background = "rgba(104, 253, 88, 0.28)";
+    }
+    intrusoRacha++;
+    if (typeof tocarSonido === "function") tocarSonido("ganar");
+    if (typeof ganarXpMaestria === "function") ganarXpMaestria(10, "Silueta");
+
+    let extraPremio = "";
+    if (intrusoRacha % 5 === 0 && typeof starrEstado !== "undefined") {
+      starrEstado.drops = (starrEstado.drops || 0) + 1;
+      if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
+      extraPremio = " 🎁 ¡+1 STARR DROP!";
+    }
+
+    if (rachaEl) rachaEl.innerText = `🔥 Racha actual: ${intrusoRacha}`;
+    if (msgEl) msgEl.innerHTML = `<span style="color:#68fd58;">✅ ¡EXACTO! Era <b>${intrusoCorrecto}</b>.${extraPremio}</span>`;
+
+    setTimeout(() => {
+      intrusoBloqueadoClic = false;
+      if (intrusoActivo) generarRondaSilueta();
+    }, 1300);
+  } else {
+    if (btnEl) {
+      btnEl.style.borderColor = "#ff3b3b";
+      btnEl.style.background = "rgba(255, 59, 59, 0.28)";
+    }
+    intrusoActivo = false;
+    if (typeof tocarSonido === "function") tocarSonido("tic");
+    if (msgEl) msgEl.innerHTML = `<span style="color:#ff3b3b;">❌ ¡FALLASTE! La silueta era <b>${intrusoCorrecto}</b>.</span>`;
+
+    setTimeout(() => {
+      intrusoBloqueadoClic = false;
+      if (grid) {
+        grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">🔄 Jugar otra partida</button>`;
+      }
+    }, 1300);
+  }
 }
 
 function generarRondaIntruso() {
@@ -137,12 +239,7 @@ function generarRondaIntruso() {
   const baseStarr = (typeof obtenerTodosLosBrawlersStarr === "function") ? obtenerTodosLosBrawlersStarr() : [];
   const listaCompleta = baseStarr.map(b => {
     const extra = DATOS_EXTRA_INTRUSO[b.nombre] || {};
-    return {
-      nombre: b.nombre,
-      calidad: b.calidad,
-      rol: extra.rol || null,
-      anio: extra.anio || null
-    };
+    return { nombre: b.nombre, calidad: b.calidad, rol: extra.rol || null, anio: extra.anio || null };
   });
 
   const criterios = [
@@ -251,6 +348,7 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
 }
 
 window.addEventListener("load", () => {
+  aplicarCabeceraRotacion();
   actualizarContadorIntruso();
   cargarFotosIntruso();
 });
