@@ -389,6 +389,7 @@ function abrirPanelDesarrollador() {
       <button onclick="devResetMaestria()" style="background:#fe5e72; color:#fff; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer;">🔄 Resetear Maestría (0 XP)</button>
       <button onclick="abrirVisorCuentasDev()" style="background:#00d2ff; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer; font-weight:bold;">👥 Ver Visitantes Web</button>
       <button onclick="devAlternarModoRotativo()" style="background:#9b5de5; color:#fff; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer; font-weight:bold;">🔄 Cambiar Intruso / Silueta</button>
+      <button onclick="devAlternarTandaMisiones()" style="background:#ff9f1c; color:#000; border:2px solid #000; border-radius:8px; padding:8px; cursor:pointer; font-weight:bold;">🔄 Cambiar Misiones (A / B)</button>
       <button onclick="document.getElementById('panelDevFlotante').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px; cursor:pointer; margin-top:4px;">✖ Cerrar Panel</button>
     </div>
   `;
