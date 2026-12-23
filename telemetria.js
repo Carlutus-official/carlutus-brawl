@@ -89,13 +89,29 @@ async function abrirVisorCuentasDev() {
   }
 }
 
-window.addEventListener("load", () => {
+window.addEventListener("load", async () => {
   const params = new URLSearchParams(window.location.search);
-  if (params.get("dev")) {
-    claveDevActual = params.get("dev");
+  const clave = params.get("dev");
+
+  if (clave) {
+    claveDevActual = clave;
+    try {
+      const resp = await fetch(`/api/dev?pass=${encodeURIComponent(clave)}`);
+      if (resp.ok) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+        if (typeof abrirPanelDesarrollador === "function") {
+          abrirPanelDesarrollador();
+        } else {
+          abrirVisorCuentasDev();
+        }
+      } else {
+        alert("❌ Contraseña incorrecta o DEV_PASS no coincide en Render.");
+      }
+    } catch (e) {
+      alert("⚠️ Error de conexión con el servidor.");
+    }
   }
 
-  // Capturar si el visitante busca su #Tag para asociarlo a su ficha
   if (typeof mostrarPerfil === "function") {
     const origPerfilTel = mostrarPerfil;
     mostrarPerfil = function(j) {
