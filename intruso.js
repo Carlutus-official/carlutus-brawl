@@ -97,14 +97,14 @@ function actualizarContadorIntruso() {
   el.innerText = `Partidas hoy: ${jugadas} / 3`;
 }
 
-async function iniciarPartidaIntruso() {
+function iniciarPartidaIntruso() {
   const datos = obtenerPartidasIntrusoHoy();
   if (datos.jugadas >= 3 && !intrusoActivo) {
     alert("⏳ Ya has jugado tus 3 partidas de El Intruso hoy. ¡Vuelve mañana!");
     return;
   }
 
-  await cargarFotosIntruso();
+  cargarFotosIntruso();
 
   if (!intrusoActivo) {
     guardarPartidaIntrusoHoy();
@@ -120,6 +120,7 @@ async function iniciarPartidaIntruso() {
 
   generarRondaIntruso();
 }
+
 
 function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
