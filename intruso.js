@@ -244,15 +244,15 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
   }
 }
 
+function resetearIntrusoTotal() {
+  localStorage.removeItem("carlutusLimitesIntruso");
+  intrusoActivo = false;
+  intrusoRacha = 0;
+  intrusoBloqueadoClic = false;
+  actualizarContadorIntruso();
+}
+
 window.addEventListener("load", () => {
   actualizarContadorIntruso();
   cargarFotosIntruso();
-  if (typeof devResetLimites === "function") {
-    const origReset = devResetLimites;
-    devResetLimites = function() {
-      localStorage.removeItem("carlutusLimitesIntruso");
-      actualizarContadorIntruso();
-      return origReset.apply(this, arguments);
-    };
-  }
 });
