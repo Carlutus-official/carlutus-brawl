@@ -93,7 +93,8 @@ function actualizarContadorIntruso() {
   const el = document.getElementById("contadorIntrusoHoy");
   if (!el) return;
   const datos = obtenerPartidasIntrusoHoy();
-  el.innerText = `Partidas hoy: ${Math.max(0, 3 - datos.jugadas)} / 3`;
+  const jugadas = Math.min(3, Math.max(0, datos.jugadas));
+  el.innerText = `Partidas hoy: ${jugadas} / 3`;
 }
 
 async function iniciarPartidaIntruso() {
