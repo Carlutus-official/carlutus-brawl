@@ -15,7 +15,7 @@ const DATOS_EXTRA_INTRUSO = {
   "Piper": { rol: "Francotirador", anio: "2017" }, "Pam": { rol: "Apoyo", anio: "2017" },
   "Mortis": { rol: "Asesino", anio: "2017" }, "Tara": { rol: "Control", anio: "2017" },
   "Spike": { rol: "Destructor", anio: "2017" }, "Crow": { rol: "Asesino", anio: "2017" },
-  "Penny": { rol: "Artillero", anio: "2018" }, "Frank": { rol: "Tanque", anio: "2018" },
+  "Penny": { rol:Rico "Artillero", anio: "2018" }, "Frank": { rol: "Tanque", anio: "2018" },
   "Leon": { rol: "Asesino", anio: "2018" }, "Gene": { rol: "Control", anio: "2019" },
   "Genio": { rol: "Control", anio: "2019" }, "Carl": { rol: "Destructor", anio: "2019" },
   "Rosa": { rol: "Tanque", anio: "2019" }, "Bibi": { rol: "Tanque", anio: "2019" },
@@ -174,10 +174,10 @@ function generarRondaIntruso() {
   grid.innerHTML = cuarteto.map(b => {
     const urlFoto = obtenerFotoPorNombreIntruso(b.nombre);
     return `
-      <div onclick="elegirCartaIntruso('${b.nombre.replace(/'/g, "\\'")}', ${b.esIntruso}, '${b.dato}', '${valMayoria}', '${b.etiq}')"
-           style="background:#0f1322; border:2.5px solid #2a3559; border-radius:14px; padding:10px; cursor:pointer; transition:transform 0.15s; text-align:center;"
-           onmouseover="this.style.borderColor='#00d2ff'; this.style.transform='scale(1.03)'"
-           onmouseout="this.style.borderColor='#2a3559'; this.style.transform='scale(1)'">
+      <div onclick="elegirCartaIntruso(this, '${b.nombre.replace(/'/g, "\\'")}', ${b.esIntruso}, '${b.dato}', '${valMayoria}', '${b.etiq}')"
+           style="background:#0f1322; border:2.5px solid #2a3559; border-radius:14px; padding:10px; cursor:pointer; transition:all 0.2s; text-align:center;"
+           onmouseover="if(!this.dataset.respondido){this.style.borderColor='#00d2ff'; this.style.transform='scale(1.03)';}"
+           onmouseout="if(!this.dataset.respondido){this.style.borderColor='#2a3559'; this.style.transform='scale(1)';}">
         ${urlFoto ? `<img src="${urlFoto}" alt="${b.nombre}" style="width:76px; height:76px; object-fit:contain; border-radius:10px;">` : ""}
         <div style="font-weight:bold; color:#fff; font-size:0.95rem; margin-top:6px;">${b.nombre}</div>
       </div>
@@ -185,13 +185,27 @@ function generarRondaIntruso() {
   }).join("");
 }
 
-function elegirCartaIntruso(nombreElegido, esIntruso, datoElegido, datoMayoria, etiqueta) {
-  if (!intrusoActivo) return;
+let intrusoBloqueadoClic = false;
+
+function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, datoMayoria, etiqueta) {
+  if (!intrusoActivo || intrusoBloqueadoClic) return;
+  intrusoBloqueadoClic = true;
+
   const grid = document.getElementById("gridIntruso");
   const msgEl = document.getElementById("mensajeIntruso");
   const rachaEl = document.getElementById("rachaIntrusoTxt");
 
+  if (tarjetaEl) {
+    tarjetaEl.dataset.respondido = "true";
+  }
+
   if (esIntruso) {
+    if (tarjetaEl) {
+      tarjetaEl.style.borderColor = "#68fd58";
+      tarjetaEl.style.background = "rgba(104, 253, 88, 0.25)";
+      tarjetaEl.style.boxShadow = "0 0 18px rgba(104, 253, 88, 0.6)";
+    }
+
     intrusoRacha++;
     if (typeof tocarSonido === "function") tocarSonido("ganar");
     if (typeof ganarXpMaestria === "function") ganarXpMaestria(10, "Intruso");
@@ -207,15 +221,26 @@ function elegirCartaIntruso(nombreElegido, esIntruso, datoElegido, datoMayoria, 
     if (msgEl) msgEl.innerHTML = `<span style="color:#68fd58;">✅ ¡CORRECTO! <b>${nombreElegido}</b> tiene ${etiqueta} <b>${datoElegido}</b> (los otros 3 eran <b>${datoMayoria}</b>).${extraPremio}</span>`;
 
     setTimeout(() => {
+      intrusoBloqueadoClic = false;
       if (intrusoActivo) generarRondaIntruso();
     }, 1300);
   } else {
+    if (tarjetaEl) {
+      tarjetaEl.style.borderColor = "#ff3b3b";
+      tarjetaEl.style.background = "rgba(255, 59, 59, 0.25)";
+      tarjetaEl.style.boxShadow = "0 0 18px rgba(255, 59, 59, 0.6)";
+    }
+
     intrusoActivo = false;
     if (typeof tocarSonido === "function") tocarSonido("tic");
     if (msgEl) msgEl.innerHTML = `<span style="color:#ff3b3b;">❌ ¡FALLASTE! ${intrusoExplicacionFallo}</span>`;
-    if (grid) {
-      grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">🔄 Jugar otra partida</button>`;
-    }
+
+    setTimeout(() => {
+      intrusoBloqueadoClic = false;
+      if (grid) {
+        grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">🔄 Jugar otra partida</button>`;
+      }
+    }, 1100);
   }
 }
 
