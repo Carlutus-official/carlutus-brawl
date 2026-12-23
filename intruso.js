@@ -270,6 +270,7 @@ function comprobarRespuestaSilueta() {
       inp.style.background = "rgba(104, 253, 88, 0.25)";
     }
     intrusoRacha++;
+    if (typeof avanzarMision === "function") avanzarMision("ciclo", "b_rotativo5", 1);
     if (typeof tocarSonido === "function") tocarSonido("ganar");
     if (typeof ganarXpMaestria === "function") ganarXpMaestria(4, "Silueta");
 
