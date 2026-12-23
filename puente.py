@@ -9,9 +9,8 @@ import urllib.parse
 PORT = int(os.environ.get("PORT", 8000))
 TOKEN = os.environ.get("BRAWL_TOKEN", "").strip()
 DEV_PASS = os.environ.get("DEV_PASS", "").strip()
-YT_KEY = os.environ.get("YT_API_KEY", "").strip()
 DEV_PIN = os.environ.get("DEV_PIN", "").strip()
-
+YT_KEY = os.environ.get("YT_API_KEY", "").strip()
 
 ARCHIVO_VISITANTES = "visitantes_db.json"
 
@@ -66,13 +65,13 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        
+
         if parsed.path == "/ping":
             self.send_response(200)
             self.end_headers()
             self.wfile.write(b"OK")
-            
-                elif parsed.path == "/api/dev":
+
+        elif parsed.path == "/api/dev":
             params = urllib.parse.parse_qs(parsed.query)
             clave = params.get("pass", [""])[0].strip()
             pin = params.get("pin", [""])[0].strip()
@@ -84,7 +83,6 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             else:
                 self.send_response(403)
                 self.end_headers()
-
 
         elif parsed.path == "/api/visitantes":
             params = urllib.parse.parse_qs(parsed.query)
@@ -120,12 +118,12 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             self.send_header("Content-Type", "application/json")
             self.end_headers()
             self.wfile.write(json.dumps({"subs": subs_txt}).encode("utf-8"))
-                
+
         elif parsed.path == "/api/brawlers":
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
             url_proxy = f"https://{proxy_host}/v1/brawlers"
             self.hacer_peticion_api(url_proxy)
-            
+
         elif parsed.path.startswith("/api/jugador/"):
             tag = parsed.path.replace("/api/jugador/", "").strip().upper()
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
@@ -137,7 +135,7 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             proxy_host = ".".join(["bsproxy", "royaleapi", "dev"])
             url_proxy = f"https://{proxy_host}/v1/players/%23{tag}/battlelog"
             self.hacer_peticion_api(url_proxy)
-            
+
         else:
             super().do_GET()
 
