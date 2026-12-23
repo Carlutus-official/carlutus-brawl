@@ -1,15 +1,84 @@
-// --- MINIJUEGO 5: EL INTRUSO MULTICATEGORÍA (@CARLUTUS) ---
 let intrusoRacha = 0;
 let intrusoActivo = false;
 let intrusoCorrecto = "";
 let intrusoExplicacionFallo = "";
+let mapaFotosIntruso = {};
+
+const DATOS_EXTRA_INTRUSO = {
+  "Shelly": { rol: "Destructor", anio: "2017" }, "Nita": { rol: "Destructor", anio: "2017" },
+  "Colt": { rol: "Destructor", anio: "2017" }, "Bull": { rol: "Tanque", anio: "2017" },
+  "Brock": { rol: "Francotirador", anio: "2017" }, "El Primo": { rol: "Tanque", anio: "2017" },
+  "Barley": { rol: "Artillero", anio: "2017" }, "Poco": { rol: "Apoyo", anio: "2017" },
+  "Jessie": { rol: "Control", anio: "2017" }, "Dynamike": { rol: "Artillero", anio: "2017" },
+  "Bo": { rol: "Control", anio: "2017" }, "Ricochet": { rol: "Destructor", anio: "2017" },
+  "Rico": { rol: "Destructor", anio: "2017" }, "Darryl": { rol: "Tanque", anio: "2017" },
+  "Piper": { rol: "Francotirador", anio: "2017" }, "Pam": { rol: "Apoyo", anio: "2017" },
+  "Mortis": { rol: "Asesino", anio: "2017" }, "Tara": { rol: "Control", anio: "2017" },
+  "Spike": { rol: "Destructor", anio: "2017" }, "Crow": { rol: "Asesino", anio: "2017" },
+  "Penny": { rol: "Artillero", anio: "2018" }, "Frank": { rol: "Tanque", anio: "2018" },
+  "Leon": { rol: "Asesino", anio: "2018" }, "Gene": { rol: "Control", anio: "2019" },
+  "Genio": { rol: "Control", anio: "2019" }, "Carl": { rol: "Destructor", anio: "2019" },
+  "Rosa": { rol: "Tanque", anio: "2019" }, "Bibi": { rol: "Tanque", anio: "2019" },
+  "Tick": { rol: "Artillero", anio: "2019" }, "8-Bit": { rol: "Destructor", anio: "2019" },
+  "Sandy": { rol: "Control", anio: "2019" }, "Emz": { rol: "Control", anio: "2019" },
+  "Bea": { rol: "Francotirador", anio: "2019" }, "Max": { rol: "Apoyo", anio: "2019" },
+  "Mr. P": { rol: "Control", anio: "2020" }, "Jacky": { rol: "Tanque", anio: "2020" },
+  "Sprout": { rol: "Artillero", anio: "2020" }, "Gale": { rol: "Control", anio: "2020" },
+  "Nani": { rol: "Francotirador", anio: "2020" }, "Surge": { rol: "Destructor", anio: "2020" },
+  "Colette": { rol: "Destructor", anio: "2020" }, "Amber": { rol: "Control", anio: "2020" },
+  "Lou": { rol: "Control", anio: "2020" }, "Byron": { rol: "Apoyo", anio: "2020" },
+  "Edgar": { rol: "Asesino", anio: "2020" }, "Ruffs": { rol: "Apoyo", anio: "2021" },
+  "Stu": { rol: "Asesino", anio: "2021" }, "Belle": { rol: "Francotirador", anio: "2021" },
+  "Squeak": { rol: "Control", anio: "2021" }, "Buzz": { rol: "Asesino", anio: "2021" },
+  "Griff": { rol: "Control", anio: "2021" }, "Ash": { rol: "Tanque", anio: "2021" },
+  "Meg": { rol: "Tanque", anio: "2021" }, "Lola": { rol: "Destructor", anio: "2021" },
+  "Grom": { rol: "Artillero", anio: "2021" }, "Fang": { rol: "Asesino", anio: "2022" },
+  "Eve": { rol: "Destructor", anio: "2022" }, "Janet": { rol: "Francotirador", anio: "2022" },
+  "Bonnie": { rol: "Francotirador", anio: "2022" }, "Otis": { rol: "Control", anio: "2022" },
+  "Sam": { rol: "Asesino", anio: "2022" }, "Gus": { rol: "Apoyo", anio: "2022" },
+  "Buster": { rol: "Tanque", anio: "2022" }, "Chester": { rol: "Destructor", anio: "2022" },
+  "Gray": { rol: "Apoyo", anio: "2022" }, "Mandy": { rol: "Francotirador", anio: "2023" },
+  "R-T": { rol: "Destructor", anio: "2023" }, "Willow": { rol: "Control", anio: "2023" },
+  "Maisie": { rol: "Francotirador", anio: "2023" }, "Hank": { rol: "Tanque", anio: "2023" },
+  "Cordelius": { rol: "Asesino", anio: "2023" }, "Doug": { rol: "Apoyo", anio: "2023" },
+  "Pearl": { rol: "Destructor", anio: "2023" }, "Chuck": { rol: "Control", anio: "2023" },
+  "Charlie": { rol: "Control", anio: "2023" }, "Mico": { rol: "Asesino", anio: "2023" },
+  "Kit": { rol: "Apoyo", anio: "2023" }, "Larry y Lawrie": { rol: "Artillero", anio: "2024" },
+  "Angelo": { rol: "Francotirador", anio: "2024" }, "Melodie": { rol: "Asesino", anio: "2024" },
+  "Lily": { rol: "Asesino", anio: "2024" }, "Draco": { rol: "Tanque", anio: "2024" },
+  "Berry": { rol: "Apoyo", anio: "2024" }, "Clancy": { rol: "Destructor", anio: "2024" },
+  "Moe": { rol: "Destructor", anio: "2024" }, "Kenji": { rol: "Asesino", anio: "2024" },
+  "Juju": { rol: "Artillero", anio: "2024" }, "Shade": { rol: "Asesino", anio: "2024" },
+  "Meeple": { rol: "Control", anio: "2025" }, "Ollie": { rol: "Tanque", anio: "2025" },
+  "Finx": { rol: "Control", anio: "2025" }, "Lumi": { rol: "Destructor", anio: "2025" }
+};
+
+async function cargarFotosIntruso() {
+  if (Object.keys(mapaFotosIntruso).length > 0) return;
+  try {
+    const resp = await fetch("/api/brawlers");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const cdnBase = "https://" + ["cdn", "brawlify", "com"].join(".") + "/brawlers/borderless/";
+    (data.items || []).forEach(b => {
+      const clave = b.name.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      mapaFotosIntruso[clave] = `${cdnBase}${b.id}.png`;
+    });
+  } catch (e) {}
+}
+
+function obtenerFotoPorNombreIntruso(nombre) {
+  const clave = nombre.toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (mapaFotosIntruso[clave]) return mapaFotosIntruso[clave];
+  if (clave === "GENIO" && mapaFotosIntruso["GENE"]) return mapaFotosIntruso["GENE"];
+  if (clave === "LARRYYLAWRIE" && mapaFotosIntruso["LARRYLAWRIE"]) return mapaFotosIntruso["LARRYLAWRIE"];
+  return "";
+}
 
 function obtenerPartidasIntrusoHoy() {
   const hoy = new Date().toLocaleDateString("es-ES");
   const datos = JSON.parse(localStorage.getItem("carlutusLimitesIntruso") || "null");
-  if (!datos || datos.fecha !== hoy) {
-    return { fecha: hoy, jugadas: 0 };
-  }
+  if (!datos || datos.fecha !== hoy) return { fecha: hoy, jugadas: 0 };
   return datos;
 }
 
@@ -24,16 +93,17 @@ function actualizarContadorIntruso() {
   const el = document.getElementById("contadorIntrusoHoy");
   if (!el) return;
   const datos = obtenerPartidasIntrusoHoy();
-  const restantes = Math.max(0, 3 - datos.jugadas);
-  el.innerText = `Partidas hoy: ${restantes} / 3`;
+  el.innerText = `Partidas hoy: ${Math.max(0, 3 - datos.jugadas)} / 3`;
 }
 
-function iniciarPartidaIntruso() {
+async function iniciarPartidaIntruso() {
   const datos = obtenerPartidasIntrusoHoy();
   if (datos.jugadas >= 3 && !intrusoActivo) {
     alert("⏳ Ya has jugado tus 3 partidas de El Intruso hoy. ¡Vuelve mañana!");
     return;
   }
+
+  await cargarFotosIntruso();
 
   if (!intrusoActivo) {
     guardarPartidaIntrusoHoy();
@@ -54,28 +124,27 @@ function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
   if (!grid) return;
 
-  // Usar la base completa de Brawldle (tiene calidad, rol, año, etc.)
-  const todos = (typeof brawlersData !== "undefined" && brawlersData.length > 0)
-    ? brawlersData
-    : (typeof obtenerTodosLosBrawlersStarr === "function" ? obtenerTodosLosBrawlersStarr() : []);
-
-  if (todos.length < 10) return;
-
-  const criterios = [
-    { campo: "calidad", etiqueta: "la calidad" },
-    { campo: "rol", etiqueta: "el rol" },
-    { campo: "anio", etiqueta: "el año de salida" }
-  ];
-
-  const criteriosValidos = criterios.filter(c => {
-    const vals = new Set(todos.map(b => b[c.campo]).filter(Boolean));
-    return vals.size >= 2;
+  const baseStarr = (typeof obtenerTodosLosBrawlersStarr === "function") ? obtenerTodosLosBrawlersStarr() : [];
+  const listaCompleta = baseStarr.map(b => {
+    const extra = DATOS_EXTRA_INTRUSO[b.nombre] || {};
+    return {
+      nombre: b.nombre,
+      calidad: b.calidad,
+      rol: extra.rol || null,
+      anio: extra.anio || null
+    };
   });
 
-  const criterioElegido = criteriosValidos[Math.floor(Math.random() * criteriosValidos.length)] || criterios[0];
+  const criterios = [
+    { campo: "rol", etiqueta: "el rol" },
+    { campo: "anio", etiqueta: "el año de salida" },
+    { campo: "calidad", etiqueta: "la calidad" }
+  ];
 
+  const criterioElegido = criterios[Math.floor(Math.random() * criterios.length)];
   const grupos = {};
-  todos.forEach(b => {
+
+  listaCompleta.forEach(b => {
     const val = b[criterioElegido.campo];
     if (!val) return;
     if (!grupos[val]) grupos[val] = [];
@@ -102,11 +171,8 @@ function generarRondaIntruso() {
     { ...poolIntruso, esIntruso: true, dato: valIntruso, etiq: criterioElegido.etiqueta }
   ].sort(() => Math.random() - 0.5);
 
-  const cdnBase = "https://" + ["cdn", "brawlify", "com"].join(".") + "/brawlers/borderless/";
-
   grid.innerHTML = cuarteto.map(b => {
-    const bId = b.id || (typeof idsBrawlers !== "undefined" ? (idsBrawlers[b.nombre] || idsBrawlers[b.nombre.toUpperCase()]) : null);
-    const urlFoto = bId ? `${cdnBase}${bId}.png` : (b.img && b.img.startsWith("http") ? b.img : "");
+    const urlFoto = obtenerFotoPorNombreIntruso(b.nombre);
     return `
       <div onclick="elegirCartaIntruso('${b.nombre.replace(/'/g, "\\'")}', ${b.esIntruso}, '${b.dato}', '${valMayoria}', '${b.etiq}')"
            style="background:#0f1322; border:2.5px solid #2a3559; border-radius:14px; padding:10px; cursor:pointer; transition:transform 0.15s; text-align:center;"
@@ -118,7 +184,6 @@ function generarRondaIntruso() {
     `;
   }).join("");
 }
-
 
 function elegirCartaIntruso(nombreElegido, esIntruso, datoElegido, datoMayoria, etiqueta) {
   if (!intrusoActivo) return;
@@ -156,6 +221,7 @@ function elegirCartaIntruso(nombreElegido, esIntruso, datoElegido, datoMayoria, 
 
 window.addEventListener("load", () => {
   actualizarContadorIntruso();
+  cargarFotosIntruso();
   if (typeof devResetLimites === "function") {
     const origReset = devResetLimites;
     devResetLimites = function() {
