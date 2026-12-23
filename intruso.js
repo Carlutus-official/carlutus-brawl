@@ -51,21 +51,41 @@ function iniciarPartidaIntruso() {
 
 function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
-  if (!grid || typeof brawlersPorCalidad === "undefined") return;
+  if (!grid) return;
 
-  const calidades = Object.keys(brawlersPorCalidad).filter(c => (brawlersPorCalidad[c] || []).length >= 4);
-  if (calidades.length < 2) return;
-
-  // Elegir calidad mayoritaria (3 Brawlers) y calidad del intruso (1 Brawler)
-  const calMayoria = calidades[Math.floor(Math.random() * calidades.length)];
-  let calIntruso = calidades[Math.floor(Math.random() * calidades.length)];
-  while (calIntruso === calMayoria) {
-    calIntruso = calidades[Math.floor(Math.random() * calidades.length)];
+  // Obtener la lista completa de Brawlers con su calidad y retrato
+  let todos = [];
+  if (typeof obtenerTodosLosBrawlersStarr === "function") {
+    todos = obtenerTodosLosBrawlersStarr();
+  } else if (typeof brawlersData !== "undefined") {
+    todos = brawlersData;
   }
 
-  // Mezclar y sacar 3 de la mayoría
-  const poolMayoria = [...brawlersPorCalidad[calMayoria]].sort(() => Math.random() - 0.5).slice(0, 3);
-  const poolIntruso = [...brawlersPorCalidad[calIntruso]].sort(() => Math.random() - 0.5)[0];
+  if (todos.length < 10) {
+    grid.innerHTML = `<div style="grid-column: span 2; color:#ff5e5e;">⚠️ Cargando datos de Brawlers, inténtalo de nuevo en un segundo.</div>`;
+    return;
+  }
+
+  // Agrupar Brawlers por su calidad
+  const grupos = {};
+  todos.forEach(b => {
+    const cal = b.calidad || b.rarity || "Especial";
+    if (!grupos[cal]) grupos[cal] = [];
+    grupos[cal].push(b);
+  });
+
+  const calidadesValidas = Object.keys(grupos).filter(c => grupos[c].length >= 4);
+  if (calidadesValidas.length < 2) return;
+
+  // Elegir calidad mayoritaria (3 Brawlers) y calidad del intruso (1 Brawler)
+  const calMayoria = calidadesValidas[Math.floor(Math.random() * calidadesValidas.length)];
+  let calIntruso = calidadesValidas[Math.floor(Math.random() * calidadesValidas.length)];
+  while (calIntruso === calMayoria) {
+    calIntruso = calidadesValidas[Math.floor(Math.random() * calidadesValidas.length)];
+  }
+
+  const poolMayoria = [...grupos[calMayoria]].sort(() => Math.random() - 0.5).slice(0, 3);
+  const poolIntruso = [...grupos[calIntruso]].sort(() => Math.random() - 0.5)[0];
 
   intrusoCorrecto = poolIntruso.nombre;
 
@@ -74,25 +94,17 @@ function generarRondaIntruso() {
     { ...poolIntruso, esIntruso: true, cal: calIntruso }
   ].sort(() => Math.random() - 0.5);
 
-  const obtenerImgBrawler = (b) => {
-    if (b.img) return b.img;
-    if (typeof brawlersData !== "undefined") {
-      const encontrado = brawlersData.find(x => x.nombre === b.nombre);
-      if (encontrado && encontrado.img) return encontrado.img;
-    }
-    return "https://brawlify.com";
-  };
-
   grid.innerHTML = cuarteto.map(b => `
     <div onclick="elegirCartaIntruso('${b.nombre.replace(/'/g, "\\'")}', ${b.esIntruso}, '${b.cal}', '${calMayoria}')"
          style="background:#0f1322; border:2.5px solid #2a3559; border-radius:14px; padding:10px; cursor:pointer; transition:transform 0.15s; text-align:center;"
          onmouseover="this.style.borderColor='#00d2ff'; this.style.transform='scale(1.03)'"
          onmouseout="this.style.borderColor='#2a3559'; this.style.transform='scale(1)'">
-      <img src="${obtenerImgBrawler(b)}" alt="${b.nombre}" style="width:76px; height:76px; object-fit:contain; border-radius:10px;">
+      <img src="${b.img || 'https://brawlify.com'}" alt="${b.nombre}" style="width:76px; height:76px; object-fit:contain; border-radius:10px;">
       <div style="font-weight:bold; color:#fff; font-size:0.9rem; margin-top:6px;">${b.nombre}</div>
     </div>
   `).join("");
 }
+
 
 function elegirCartaIntruso(nombreElegido, esIntruso, calElegida, calMayoria) {
   if (!intrusoActivo) return;
