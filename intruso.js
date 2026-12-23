@@ -1,5 +1,6 @@
 let intrusoRacha = 0;
 let intrusoActivo = false;
+let intrusoBloqueadoClic = false;
 let intrusoCorrecto = "";
 let intrusoExplicacionFallo = "";
 let mapaFotosIntruso = {};
@@ -10,13 +11,12 @@ const DATOS_EXTRA_INTRUSO = {
   "Brock": { rol: "Francotirador", anio: "2017" }, "El Primo": { rol: "Tanque", anio: "2017" },
   "Barley": { rol: "Artillero", anio: "2017" }, "Poco": { rol: "Apoyo", anio: "2017" },
   "Jessie": { rol: "Control", anio: "2017" }, "Dynamike": { rol: "Artillero", anio: "2017" },
-  "Bo": { rol: "Control", anio: "2017" }, "Ricochet": { rol: "Destructor", anio: "2017" },
-  "Rico": { rol: "Destructor", anio: "2017" }, "Darryl": { rol: "Tanque", anio: "2017" },
-  "Piper": { rol: "Francotirador", anio: "2017" }, "Pam": { rol: "Apoyo", anio: "2017" },
-  "Mortis": { rol: "Asesino", anio: "2017" }, "Tara": { rol: "Control", anio: "2017" },
-  "Spike": { rol: "Destructor", anio: "2017" }, "Crow": { rol: "Asesino", anio: "2017" },
-  "Penny": { rol:Rico "Artillero", anio: "2018" }, "Frank": { rol: "Tanque", anio: "2018" },
-  "Leon": { rol: "Asesino", anio: "2018" }, "Gene": { rol: "Control", anio: "2019" },
+  "Bo": { rol: "Control", anio: "2017" }, "Rico": { rol: "Destructor", anio: "2017" },
+  "Darryl": { rol: "Tanque", anio: "2017" }, "Piper": { rol: "Francotirador", anio: "2017" },
+  "Pam": { rol: "Apoyo", anio: "2017" }, "Mortis": { rol: "Asesino", anio: "2017" },
+  "Tara": { rol: "Control", anio: "2017" }, "Spike": { rol: "Destructor", anio: "2017" },
+  "Crow": { rol: "Asesino", anio: "2017" }, "Penny": { rol: "Artillero", anio: "2018" },
+  "Frank": { rol: "Tanque", anio: "2018" }, "Leon": { rol: "Asesino", anio: "2018" },
   "Genio": { rol: "Control", anio: "2019" }, "Carl": { rol: "Destructor", anio: "2019" },
   "Rosa": { rol: "Tanque", anio: "2019" }, "Bibi": { rol: "Tanque", anio: "2019" },
   "Tick": { rol: "Artillero", anio: "2019" }, "8-Bit": { rol: "Destructor", anio: "2019" },
@@ -97,6 +97,14 @@ function actualizarContadorIntruso() {
   el.innerText = `Partidas hoy: ${jugadas} / 3`;
 }
 
+function resetearIntrusoTotal() {
+  localStorage.removeItem("carlutusLimitesIntruso");
+  intrusoActivo = false;
+  intrusoRacha = 0;
+  intrusoBloqueadoClic = false;
+  actualizarContadorIntruso();
+}
+
 function iniciarPartidaIntruso() {
   const datos = obtenerPartidasIntrusoHoy();
   if (datos.jugadas >= 3 && !intrusoActivo) {
@@ -110,6 +118,7 @@ function iniciarPartidaIntruso() {
     guardarPartidaIntrusoHoy();
     intrusoRacha = 0;
     intrusoActivo = true;
+    intrusoBloqueadoClic = false;
   }
 
   const rachaEl = document.getElementById("rachaIntrusoTxt");
@@ -120,7 +129,6 @@ function iniciarPartidaIntruso() {
 
   generarRondaIntruso();
 }
-
 
 function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
@@ -187,8 +195,6 @@ function generarRondaIntruso() {
   }).join("");
 }
 
-let intrusoBloqueadoClic = false;
-
 function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, datoMayoria, etiqueta) {
   if (!intrusoActivo || intrusoBloqueadoClic) return;
   intrusoBloqueadoClic = true;
@@ -197,9 +203,7 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
   const msgEl = document.getElementById("mensajeIntruso");
   const rachaEl = document.getElementById("rachaIntrusoTxt");
 
-  if (tarjetaEl) {
-    tarjetaEl.dataset.respondido = "true";
-  }
+  if (tarjetaEl) tarjetaEl.dataset.respondido = "true";
 
   if (esIntruso) {
     if (tarjetaEl) {
@@ -244,14 +248,6 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
       }
     }, 1100);
   }
-}
-
-function resetearIntrusoTotal() {
-  localStorage.removeItem("carlutusLimitesIntruso");
-  intrusoActivo = false;
-  intrusoRacha = 0;
-  intrusoBloqueadoClic = false;
-  actualizarContadorIntruso();
 }
 
 window.addEventListener("load", () => {
