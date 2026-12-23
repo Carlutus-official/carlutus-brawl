@@ -432,5 +432,6 @@ function devResetLimites() {
   const hEl = document.getElementById("contadorHolHoy");
   if (hEl) hEl.innerText = "Partidas hoy: 3 / 3";
 
-  alert("✅ Límites diarios de todos los minijuegos reseteados a 3/3.");
+  alert("✅ Límites diarios de todos los minijuegos reseteados a 0/3.");
+
 }
