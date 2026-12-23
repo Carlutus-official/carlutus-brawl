@@ -10,6 +10,8 @@ PORT = int(os.environ.get("PORT", 8000))
 TOKEN = os.environ.get("BRAWL_TOKEN", "").strip()
 DEV_PASS = os.environ.get("DEV_PASS", "").strip()
 YT_KEY = os.environ.get("YT_API_KEY", "").strip()
+DEV_PIN = os.environ.get("DEV_PIN", "").strip()
+
 
 ARCHIVO_VISITANTES = "visitantes_db.json"
 
@@ -70,16 +72,19 @@ class BrawlHandler(http.server.SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(b"OK")
             
-        elif parsed.path == "/api/dev":
+                elif parsed.path == "/api/dev":
             params = urllib.parse.parse_qs(parsed.query)
             clave = params.get("pass", [""])[0].strip()
-            if len(DEV_PASS) > 0 and clave == DEV_PASS:
+            pin = params.get("pin", [""])[0].strip()
+            pin_valido = (len(DEV_PIN) == 0) or (pin == DEV_PIN)
+            if len(DEV_PASS) > 0 and clave == DEV_PASS and pin_valido:
                 self.send_response(200)
                 self.end_headers()
                 self.wfile.write(b"OK")
             else:
                 self.send_response(403)
                 self.end_headers()
+
 
         elif parsed.path == "/api/visitantes":
             params = urllib.parse.parse_qs(parsed.query)
