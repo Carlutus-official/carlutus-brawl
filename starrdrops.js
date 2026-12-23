@@ -355,23 +355,6 @@ function actualizarVistaStarr() {
 
 setTimeout(actualizarVistaStarr, 300);
 
-window.addEventListener("load", async () => {
-  const params = new URLSearchParams(window.location.search);
-  const clave = params.get("dev");
-  if (!clave) return;
-  try {
-    const resp = await fetch(`/api/dev?pass=${encodeURIComponent(clave)}`);
-    if (resp.ok) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-      abrirPanelDesarrollador();
-    } else {
-      alert("❌ Contraseña incorrecta o DEV_PASS no coincide en Render.");
-    }
-  } catch (e) {
-    alert("⚠️ Error de conexión con el servidor.");
-  }
-});
-
 
 function abrirPanelDesarrollador() {
   if (document.getElementById("panelDevFlotante")) return;
