@@ -412,5 +412,7 @@ function devDesbloquearTodos() {
 function devResetLimites() {
   const hoy = new Date().toLocaleDateString("es-ES");
   localStorage.setItem("carlutusLimites", JSON.stringify({ fecha: hoy, brawldle: 0, hol: 0 }));
-  alert("✅ Límites diarios de minijuegos reseteados a 0/3.");
+  localStorage.removeItem("carlutusLimitesIntruso");
+  if (typeof actualizarContadorIntruso === "function") actualizarContadorIntruso();
+  alert("✅ Límites diarios de todos los minijuegos (incluido El Intruso) reseteados a 0/3.");
 }
