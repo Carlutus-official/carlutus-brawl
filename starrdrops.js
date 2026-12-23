@@ -411,8 +411,28 @@ function devDesbloquearTodos() {
 
 function devResetLimites() {
   const hoy = new Date().toLocaleDateString("es-ES");
+
+  // 1. Limpiar todas las posibles claves de límites en localStorage
   localStorage.setItem("carlutusLimites", JSON.stringify({ fecha: hoy, brawldle: 0, hol: 0 }));
   localStorage.removeItem("carlutusLimitesIntruso");
+
+  Object.keys(localStorage).forEach(clave => {
+    const low = clave.toLowerCase();
+    if (low.includes("limite") || low.includes("brawldle") || low.includes("hol") || low.includes("intruso")) {
+      localStorage.removeItem(clave);
+    }
+  });
+
+  // 2. Actualizar contadores visuales en pantalla si existen
   if (typeof actualizarContadorIntruso === "function") actualizarContadorIntruso();
-  alert("✅ Límites diarios de todos los minijuegos (incluido El Intruso) reseteados a 0/3.");
+  if (typeof actualizarContadoresMinijuegos === "function") actualizarContadoresMinijuegos();
+
+  const bEl = document.getElementById("contadorBrawldleHoy");
+  if (bEl) bEl.innerText = "Partidas hoy: 3 / 3";
+
+  const hEl = document.getElementById("contadorHolHoy");
+  if (hEl) hEl.innerText = "Partidas hoy: 3 / 3";
+
+  alert("✅ Límites diarios de todos los minijuegos reseteados a 3/3.");
 }
+
