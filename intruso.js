@@ -1,7 +1,6 @@
 let intrusoRacha = 0;
 let intrusoActivo = false;
-let intrusoBloqueadoClic = falseffunction generarRondaSilueta()
-  ;
+let intrusoBloqueadoClic = false;
 let intrusoCorrecto = "";
 let intrusoExplicacionFallo = "";
 let mapaFotosIntruso = {};
@@ -31,7 +30,6 @@ function devAlternarModoRotativo() {
     grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">▶️ EMPEZAR PARTIDA</button>`;
   }
 }
-
 
 const DATOS_EXTRA_INTRUSO = {
   "Shelly": { rol: "Destructor", anio: "2017" }, "Nita": { rol: "Destructor", anio: "2017" },
@@ -189,7 +187,6 @@ function generarRondaSilueta() {
   intrusoCorrecto = ganador.nombre;
 
   const urlRetrato = obtenerFotoPorNombreIntruso(ganador.nombre);
-  // Carpeta oficial en singular (/brawlers/model/) para el PNG transparente de cuerpo entero
   const urlCuerpoEntero = urlRetrato.replace("/brawlers/borderless/", "/brawlers/model/");
   const opciones = [...mezclados].sort(() => Math.random() - 0.5);
 
@@ -210,8 +207,6 @@ function generarRondaSilueta() {
     `).join("")}
   `;
 }
-
-
 
 function elegirOpcionSilueta(btnEl, nombreElegido) {
   if (!intrusoActivo || intrusoBloqueadoClic) return;
