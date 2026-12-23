@@ -398,10 +398,10 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
 
     intrusoRacha++;
     if (typeof tocarSonido === "function") tocarSonido("ganar");
-    if (typeof ganarXpMaestria === "function") ganarXpMaestria(10, "Intruso");
+    if (typeof ganarXpMaestria === "function") ganarXpMaestria(4, "Intruso");
 
     let extraPremio = "";
-    if (intrusoRacha % 5 === 0 && typeof starrEstado !== "undefined") {
+    if (intrusoRacha % 10 === 0 && typeof starrEstado !== "undefined") {
       starrEstado.drops = (starrEstado.drops || 0) + 1;
       if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
       extraPremio = " 🎁 ¡+1 STARR DROP!";
@@ -433,6 +433,7 @@ function elegirCartaIntruso(tarjetaEl, nombreElegido, esIntruso, datoElegido, da
     }, 1100);
   }
 }
+
 
 window.addEventListener("load", () => {
   aplicarCabeceraRotacion();
