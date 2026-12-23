@@ -9,18 +9,19 @@ const MISIONES_UNICAS_DEF = [
 ];
 
 const MISIONES_3DIAS_TANDA_A = [
-  { id: "c_brawldle", texto: "🟩 Gana 1 partida en Brawldle", meta: 1, premio: { drops: 1, monedas: 80 }, descPremio: "1 Starr Drop 🎁 y 80 Monedas 🪙" },
-  { id: "c_abrir5", texto: "🎁 Abre 5 Starr Drops", meta: 5, premio: { creditos: 40 }, descPremio: "40 Tickets 🎟️" },
-  { id: "c_racha7", texto: "🏆 Consigue 7 aciertos seguidos en Copas", meta: 7, premio: { drops: 1, creditos: 30 }, descPremio: "1 Starr Drop 🎁 y 30 Tickets 🎟️" },
-  { id: "c_xp250", texto: "🎖️ Gana 250 XP de Maestría", meta: 250, premio: { drops: 2 }, descPremio: "2 Starr Drops 🎁" }
+  { id: "c_brawldle", texto: "🟩 Acierta en 3 intentos o menos en Brawldle", meta: 1, premio: { monedas: 100 }, descPremio: "100 Monedas 🪙" },
+  { id: "c_abrir5", texto: "🎁 Abre 5 Starr Drops", meta: 5, premio: { creditos: 25 }, descPremio: "25 Tickets 🎟️" },
+  { id: "c_racha7", texto: "🏆 Consigue una racha de 7 en ¿Quién tiene más copas?", meta: 7, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
+  { id: "c_comprar4", texto: "🛒 Compra 4 Starr Drops normales", meta: 4, premio: { monedas: 75 }, descPremio: "75 Monedas 🪙" }
 ];
 
 const MISIONES_3DIAS_TANDA_B = [
-  { id: "b_comprar3", texto: "🛒 Compra 3 artículos en la tienda Starr", meta: 3, premio: { drops: 1, monedas: 100 }, descPremio: "1 Starr Drop 🎁 y 100 Monedas 🪙" },
-  { id: "b_rotativo5", texto: "🧩 Consigue 5 aciertos en Intruso / Silueta", meta: 5, premio: { creditos: 45 }, descPremio: "45 Tickets 🎟️" },
-  { id: "b_abrir8", texto: "🎁 Abre 8 Starr Drops", meta: 8, premio: { drops: 2 }, descPremio: "2 Starr Drops 🎁" },
-  { id: "b_xp300", texto: "🎖️ Gana 300 XP de Maestría", meta: 300, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" }
+  { id: "b_rotativo5", texto: "🧩 Consigue 5 aciertos en Intruso / Silueta", meta: 5, premio: { monedas: 100 }, descPremio: "100 Monedas 🪙" },
+  { id: "b_abrir8", texto: "🎁 Abre 8 Starr Drops", meta: 8, premio: { creditos: 35 }, descPremio: "35 Tickets 🎟️" },
+  { id: "b_xp250", texto: "🎖️ Gana 250 XP de Maestría", meta: 250, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
+  { id: "b_comprar2", texto: "🛒 Compra 2 artículos en la tienda Starr", meta: 2, premio: { monedas: 75 }, descPremio: "75 Monedas 🪙" }
 ];
+
 
 function obtenerCicloActual3Dias() {
   const numCiclo = Math.floor(Date.now() / TRES_DIAS_MS);
