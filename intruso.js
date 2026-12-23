@@ -115,12 +115,17 @@ function guardarPartidaIntrusoHoy() {
   actualizarContadorIntruso();
 }
 
+function obtenerLimiteDiarioRotativo() {
+  return (MODO_ROTACION_HOY === "silueta") ? 1 : 3;
+}
+
 function actualizarContadorIntruso() {
   const el = document.getElementById("contadorIntrusoHoy");
   if (!el) return;
+  const maxHoy = obtenerLimiteDiarioRotativo();
   const datos = obtenerPartidasIntrusoHoy();
-  const jugadas = Math.min(3, Math.max(0, datos.jugadas));
-  el.innerText = `Partidas hoy: ${jugadas} / 3`;
+  const jugadas = Math.min(maxHoy, Math.max(0, datos.jugadas));
+  el.innerText = `Partidas hoy: ${jugadas} / ${maxHoy}`;
 }
 
 function aplicarCabeceraRotacion() {
@@ -131,10 +136,11 @@ function aplicarCabeceraRotacion() {
 
   if (MODO_ROTACION_HOY === "silueta") {
     if (h2) h2.innerHTML = `🕵️‍♂️ ADIVINA LA SILUETA <span style="font-size:0.72rem; background:#ff9f1c; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
-     if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+    if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
   } else {
     if (h2) h2.innerHTML = `🧩 EL INTRUSO <span style="font-size:0.72rem; background:#00d2ff; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
   }
+  actualizarContadorIntruso();
 }
 
 function resetearIntrusoTotal() {
@@ -146,9 +152,10 @@ function resetearIntrusoTotal() {
 }
 
 async function iniciarPartidaIntruso() {
+  const maxHoy = obtenerLimiteDiarioRotativo();
   const datos = obtenerPartidasIntrusoHoy();
-  if (datos.jugadas >= 3 && !intrusoActivo) {
-    alert("⏳ Ya has jugado tus 3 partidas del minijuego rotativo hoy. ¡Vuelve mañana para el siguiente modo!");
+  if (datos.jugadas >= maxHoy && !intrusoActivo) {
+    alert(`⏳ Ya has jugado tu${maxHoy > 1 ? 's ' + maxHoy + ' partidas' : ' partida'} de hoy. ¡Vuelve mañana para el siguiente modo!`);
     return;
   }
 
@@ -175,7 +182,6 @@ async function iniciarPartidaIntruso() {
   }
 }
 
-let siluetasUsadasPartida = [];
 
 function generarRondaSilueta() {
   const grid = document.getElementById("gridIntruso");
