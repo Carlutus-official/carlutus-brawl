@@ -54,23 +54,19 @@ function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
   if (!grid) return;
 
-  let todos = [];
-  if (typeof obtenerTodosLosBrawlersStarr === "function") {
-    todos = obtenerTodosLosBrawlersStarr();
-  } else if (typeof brawlersData !== "undefined") {
-    todos = brawlersData;
-  }
+  // Usar la base completa de Brawldle (tiene calidad, rol, año, etc.)
+  const todos = (typeof brawlersData !== "undefined" && brawlersData.length > 0)
+    ? brawlersData
+    : (typeof obtenerTodosLosBrawlersStarr === "function" ? obtenerTodosLosBrawlersStarr() : []);
 
   if (todos.length < 10) return;
 
-  // Definir criterios posibles disponibles en los datos
   const criterios = [
     { campo: "calidad", etiqueta: "la calidad" },
     { campo: "rol", etiqueta: "el rol" },
     { campo: "anio", etiqueta: "el año de salida" }
   ];
 
-  // Filtrar criterios que realmente existan en el array de Brawlers
   const criteriosValidos = criterios.filter(c => {
     const vals = new Set(todos.map(b => b[c.campo]).filter(Boolean));
     return vals.size >= 2;
@@ -109,7 +105,8 @@ function generarRondaIntruso() {
   const cdnBase = "https://" + ["cdn", "brawlify", "com"].join(".") + "/brawlers/borderless/";
 
   grid.innerHTML = cuarteto.map(b => {
-    const urlFoto = b.id ? `${cdnBase}${b.id}.png` : (b.img && b.img.startsWith("http") ? b.img : "");
+    const bId = b.id || (typeof idsBrawlers !== "undefined" ? (idsBrawlers[b.nombre] || idsBrawlers[b.nombre.toUpperCase()]) : null);
+    const urlFoto = bId ? `${cdnBase}${bId}.png` : (b.img && b.img.startsWith("http") ? b.img : "");
     return `
       <div onclick="elegirCartaIntruso('${b.nombre.replace(/'/g, "\\'")}', ${b.esIntruso}, '${b.dato}', '${valMayoria}', '${b.etiq}')"
            style="background:#0f1322; border:2.5px solid #2a3559; border-radius:14px; padding:10px; cursor:pointer; transition:transform 0.15s; text-align:center;"
@@ -121,6 +118,7 @@ function generarRondaIntruso() {
     `;
   }).join("");
 }
+
 
 function elegirCartaIntruso(nombreElegido, esIntruso, datoElegido, datoMayoria, etiqueta) {
   if (!intrusoActivo) return;
