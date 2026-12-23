@@ -186,12 +186,18 @@ function generarRondaSilueta() {
   const mezclados = [...conFoto].sort(() => Math.random() - 0.5).slice(0, 4);
   const ganador = mezclados[0];
   intrusoCorrecto = ganador.nombre;
-  const urlSilueta = obtenerFotoPorNombreIntruso(ganador.nombre);
+
+  // Usar el modelo de cuerpo entero transparente (/models/) en lugar del retrato cuadrado
+  const urlRetrato = obtenerFotoPorNombreIntruso(ganador.nombre);
+  const urlCuerpoEntero = urlRetrato.replace("/brawlers/borderless/", "/brawlers/models/");
   const opciones = [...mezclados].sort(() => Math.random() - 0.5);
 
   grid.innerHTML = `
-    <div style="grid-column: span 2; background:#0b0f1d; border:2px solid #2a3559; border-radius:14px; padding:16px; text-align:center;">
-      <img id="imgSiluetaActual" src="${urlSilueta}" alt="Silueta" style="width:125px; height:125px; object-fit:contain; filter:brightness(0) drop-shadow(0 0 8px rgba(0,210,255,0.5)); transition:filter 0.4s ease;">
+    <div style="grid-column: span 2; background:#0b0f1d; border:2px solid #2a3559; border-radius:14px; padding:18px; text-align:center;">
+      <img id="imgSiluetaActual" src="${urlCuerpoEntero}"
+           onerror="this.onerror=null; this.src='${urlRetrato}';"
+           alt="Silueta"
+           style="width:160px; height:160px; object-fit:contain; filter:brightness(0) drop-shadow(0 0 6px rgba(0, 210, 255, 0.85)); transition:filter 0.4s ease;">
     </div>
     ${opciones.map(op => `
       <button onclick="elegirOpcionSilueta(this, '${op.nombre.replace(/'/g, "\\'")}')"
@@ -203,6 +209,7 @@ function generarRondaSilueta() {
     `).join("")}
   `;
 }
+
 
 function elegirOpcionSilueta(btnEl, nombreElegido) {
   if (!intrusoActivo || intrusoBloqueadoClic) return;
