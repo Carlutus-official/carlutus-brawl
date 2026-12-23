@@ -1,3 +1,5 @@
+const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
+
 const MISIONES_UNICAS_DEF = [
   { id: "u_tag", texto: "🔍 Consulta tu perfil en el buscador #Tag", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
   { id: "u_foto", texto: "📸 Descarga una foto de tu perfil", meta: 1, premio: { drops: 1 }, descPremio: "1 Starr Drop 🎁" },
@@ -5,7 +7,6 @@ const MISIONES_UNICAS_DEF = [
   { id: "u_oro1", texto: "🥇 Alcanza el rango ORO I en Maestría (1.250 XP)", meta: 1250, premio: { drops: 1, creditos: 50 }, descPremio: "1 Starr Drop 🎁 y 50 Tickets 🎟️" },
   { id: "u_mitico2", texto: "🔮 Alcanza el rango MÍTICO II en Maestría (4.150 XP)", meta: 4150, premio: { legendario: 1 }, descPremio: "1 Starr Drop Legendario 🌟" }
 ];
-
 
 const MISIONES_3DIAS_TANDA_A = [
   { id: "c_brawldle", texto: "🟩 Gana 1 partida en Brawldle", meta: 1, premio: { drops: 1, monedas: 80 }, descPremio: "1 Starr Drop 🎁 y 80 Monedas 🪙" },
@@ -30,9 +31,6 @@ function obtenerCicloActual3Dias() {
 }
 
 const MISIONES_3DIAS_DEF = obtenerCicloActual3Dias().tanda;
-
-
-const TRES_DIAS_MS = 3 * 24 * 60 * 60 * 1000;
 
 function obtenerEstadoMisiones() {
   const { numCiclo, tanda } = obtenerCicloActual3Dias();
@@ -71,7 +69,6 @@ function obtenerEstadoMisiones() {
   localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
   return datos;
 }
-
 
 
 function registrarProgresoMision(id, cantidad = 1, esValorMaximo = false) {
