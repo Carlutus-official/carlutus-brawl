@@ -167,27 +167,67 @@ async function abrirVisorCuentasDev() {
   }
 }
 
-window.addEventListener("load", async () => {
+function abrirModalContrasenaDev(claveUrl) {
+  const overlay = document.createElement("div");
+  overlay.id = "modalPinDev";
+  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:10010; display:flex; align-items:center; justify-content:center; padding:15px;";
+  overlay.innerHTML = `
+    <div style="background:#0f1322; border:3px solid #ff3b3b; border-radius:18px; max-width:360px; width:100%; padding:22px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.95);">
+      <div style="font-size:2.3rem; margin-bottom:6px;">🔐</div>
+      <h2 style="margin:0 0 8px 0; color:#ff3b3b; font-size:1.25rem;">ACCESO DESARROLLADOR</h2>
+      <p style="color:#ccc; font-size:0.88rem; margin:0 0 14px 0;">Introduce tu contraseña secreta para abrir el panel:</p>
+      <input id="inputPinDevSecreto" type="password" placeholder="••••••••"
+             onkeydown="if(event.key==='Enter') verificarPinDev('${claveUrl.replace(/'/g, "\\'")}')"
+             style="width:100%; box-sizing:border-box; padding:11px; border-radius:10px; border:2px solid #ff3b3b; background:#161d33; color:#fff; font-size:1.1rem; text-align:center; margin-bottom:14px;">
+      <div style="display:flex; gap:8px;">
+        <button onclick="document.getElementById('modalPinDev').remove()" style="flex:1; background:#333; color:#fff; border:none; border-radius:10px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer;">Cancelar</button>
+        <button onclick="verificarPinDev('${claveUrl.replace(/'/g, "\\'")}')" style="flex:2; background:#ff3b3b; color:#fff; border:2px solid #000; border-radius:10px; padding:10px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 3px 0 #000;">🔓 ENTRAR</button>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => {
+    const inp = document.getElementById("inputPinDevSecreto");
+    if (inp) inp.focus();
+  }, 100);
+}
+
+async function verificarPinDev(claveUrl) {
+  const inp = document.getElementById("inputPinDevSecreto");
+  const pin = inp ? inp.value.trim() : "";
+  if (!pin) return;
+
+  try {
+    const resp = await fetch(`/api/dev?pass=${encodeURIComponent(claveUrl)}&pin=${encodeURIComponent(pin)}`);
+    if (resp.ok) {
+      claveDevActual = claveUrl;
+      const modal = document.getElementById("modalPinDev");
+      if (modal) modal.remove();
+      if (typeof tocarSonido === "function") tocarSonido("ganar");
+      if (typeof abrirPanelDesarrollador === "function") {
+        abrirPanelDesarrollador();
+      } else {
+        abrirVisorCuentasDev();
+      }
+    } else {
+      alert("❌ Contraseña incorrecta.");
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+    }
+  } catch (e) {
+    alert("⚠️ Error de conexión con el servidor.");
+  }
+}
+
+window.addEventListener("load", () => {
   const params = new URLSearchParams(window.location.search);
   const clave = params.get("dev");
 
   if (clave) {
-    claveDevActual = clave;
-    try {
-      const resp = await fetch(`/api/dev?pass=${encodeURIComponent(clave)}`);
-      if (resp.ok) {
-        window.history.replaceState({}, document.title, window.location.pathname);
-        if (typeof abrirPanelDesarrollador === "function") {
-          abrirPanelDesarrollador();
-        } else {
-          abrirVisorCuentasDev();
-        }
-      } else {
-        alert("❌ Contraseña incorrecta o DEV_PASS no coincide en Render.");
-      }
-    } catch (e) {
-      alert("⚠️ Error de conexión con el servidor.");
-    }
+    window.history.replaceState({}, document.title, window.location.pathname);
+    abrirModalContrasenaDev(clave);
   } else {
     pedirApodoPrimeraVez();
   }
