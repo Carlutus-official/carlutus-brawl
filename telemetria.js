@@ -1,9 +1,48 @@
-// --- REGISTRO DE VISITANTES Y VISOR EXCLUSIVO DEV (@CARLUTUS) ---
+// --- REGISTRO DE VISITANTES CON APODO Y VISOR EXCLUSIVO DEV (@CARLUTUS) ---
 let claveDevActual = "";
 let ultimoPerfilBuscadoTelemetria = JSON.parse(localStorage.getItem("carlutusPerfilGuardadoTel") || "null") || {
   tag: "Sin #Tag",
-  nombre: "Visitante"
+  nombre: ""
 };
+
+function obtenerApodoVisitante() {
+  return localStorage.getItem("carlutusApodoUsuario") || "";
+}
+
+function pedirApodoPrimeraVez() {
+  if (obtenerApodoVisitante()) return;
+
+  const overlay = document.createElement("div");
+  overlay.id = "modalPedirApodo";
+  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:10005; display:flex; align-items:center; justify-content:center; padding:15px;";
+  overlay.innerHTML = `
+    <div style="background:#161d33; border:3px solid #ffcc00; border-radius:18px; max-width:380px; width:100%; padding:22px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.9);">
+      <div style="font-size:2.5rem; margin-bottom:6px;">🎮</div>
+      <h2 style="margin:0 0 8px 0; color:#ffcc00; font-size:1.3rem;">¡BIENVENIDO A CARLUTUS BRAWL!</h2>
+      <p style="color:#ccc; font-size:0.9rem; margin:0 0 14px 0;">Elige tu nombre o apodo de jugador para guardar tu progreso:</p>
+      <input id="inputApodoNuevo" type="text" maxlength="20" placeholder="Ej: CarlutusPro..." style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:2px solid #00d2ff; background:#0f1322; color:#fff; font-size:1rem; font-family:inherit; text-align:center; margin-bottom:14px;">
+      <button onclick="guardarApodoElegido()" style="width:100%; background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; font-size:1rem; cursor:pointer; box-shadow:0 4px 0 #000;">✅ GUARDAR Y ENTRAR</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  setTimeout(() => {
+    const inp = document.getElementById("inputApodoNuevo");
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function guardarApodoElegido() {
+  const inp = document.getElementById("inputApodoNuevo");
+  let apodo = inp ? inp.value.trim() : "";
+  if (!apodo) {
+    apodo = "Brawler_" + Math.floor(100 + Math.random() * 900);
+  }
+  localStorage.setItem("carlutusApodoUsuario", apodo);
+  const modal = document.getElementById("modalPedirApodo");
+  if (modal) modal.remove();
+  if (typeof tocarSonido === "function") tocarSonido("ganar");
+  enviarProgresoAlServidor();
+}
 
 function obtenerIdVisitanteUnico() {
   let vid = localStorage.getItem("carlutusVisitorId");
@@ -16,6 +55,9 @@ function obtenerIdVisitanteUnico() {
 
 function enviarProgresoAlServidor() {
   const vid = obtenerIdVisitanteUnico();
+  const apodoGuardado = obtenerApodoVisitante();
+  const nombreFinal = apodoGuardado || ultimoPerfilBuscadoTelemetria.nombre || "Visitante";
+
   const mDatos = (typeof obtenerDatosMaestria === "function") ? obtenerDatosMaestria() : { xp: 0, nivelIdx: 0 };
   const rangoNombre = (typeof RANGOS_MAESTRIA !== "undefined" && RANGOS_MAESTRIA[mDatos.nivelIdx])
     ? RANGOS_MAESTRIA[mDatos.nivelIdx].nombre
@@ -31,7 +73,7 @@ function enviarProgresoAlServidor() {
     body: JSON.stringify({
       vid: vid,
       tag: ultimoPerfilBuscadoTelemetria.tag,
-      nombre: ultimoPerfilBuscadoTelemetria.nombre,
+      nombre: nombreFinal,
       xp: mDatos.xp || 0,
       rango: rangoNombre,
       brawlers: bDesb,
@@ -74,7 +116,7 @@ async function abrirVisorCuentasDev() {
           <div style="margin-top:4px; color:#fff;">
             🎖️ <b>${u.rango}</b> (${u.xp} XP) | 🥊 <b>${u.brawlers}</b> Brawlers | 🎁 ${u.drops} | 🪙 ${u.monedas}
           </div>
-          <div style="color:#66759c; font-size:0.72rem; margin-top:2px;">ID: ${u.vid}</div>
+          <div style="color:#66759c; font-size:0.72rem; margin-top:2px;">Apodo: ${u.nombre}</div>
         </div>
       `).join("");
 
@@ -116,6 +158,8 @@ window.addEventListener("load", async () => {
     } catch (e) {
       alert("⚠️ Error de conexión con el servidor.");
     }
+  } else {
+    pedirApodoPrimeraVez();
   }
 
   if (typeof mostrarPerfil === "function") {
