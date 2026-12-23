@@ -179,16 +179,18 @@ function generarRondaSilueta() {
   if (!grid) return;
 
   const baseStarr = (typeof obtenerTodosLosBrawlersStarr === "function") ? obtenerTodosLosBrawlersStarr() : [];
-  const conFoto = baseStarr.filter(b => obtenerFotoPorNombreIntruso(b.nombre) !== "");
+  const conFoto = baseStarr.filter(b => b.nombre !== "Starr Nova" && obtenerFotoPorNombreIntruso(b.nombre) !== "");
   if (conFoto.length < 4) return;
 
-  const mezclados = [...conFoto].sort(() => Math.random() - 0.5).slice(0, 4);
-  const ganador = mezclados[0];
+  const ganador = conFoto[Math.floor(Math.random() * conFoto.length)];
   intrusoCorrecto = ganador.nombre;
 
   const urlRetrato = obtenerFotoPorNombreIntruso(ganador.nombre);
   const urlCuerpoEntero = urlRetrato.replace("/brawlers/borderless/", "/brawlers/model/");
-  const opciones = [...mezclados].sort(() => Math.random() - 0.5);
+
+  const opcionesDatalist = conFoto
+    .map(b => `<option value="${b.nombre}">`)
+    .join("");
 
   grid.innerHTML = `
     <div style="grid-column: span 2; background:#0b0f1d; border:2px solid #2a3559; border-radius:14px; padding:18px; text-align:center;">
@@ -197,19 +199,40 @@ function generarRondaSilueta() {
            alt="Silueta"
            style="width:170px; height:170px; object-fit:contain; filter:brightness(0) contrast(1000%) drop-shadow(0 0 5px rgba(0, 210, 255, 0.9)); transition:filter 0.4s ease;">
     </div>
-    ${opciones.map(op => `
-      <button onclick="elegirOpcionSilueta(this, '${op.nombre.replace(/'/g, "\\'")}')"
-              style="background:#0f1322; color:#fff; border:2.5px solid #2a3559; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; font-size:0.95rem; cursor:pointer; transition:all 0.2s;"
-              onmouseover="if(!this.dataset.respondido){this.style.borderColor='#00d2ff';}"
-              onmouseout="if(!this.dataset.respondido){this.style.borderColor='#2a3559';}">
-        ${op.nombre}
+    <div style="grid-column: span 2; display:flex; gap:8px;">
+      <input id="inputSiluetaRespuesta" list="listaBrawlersSilueta" type="text" placeholder="Escribe el nombre del Brawler..."
+             onkeydown="if(event.key==='Enter') comprobarRespuestaSilueta()"
+             style="flex:1; background:#0f1322; color:#fff; border:2.5px solid #00d2ff; border-radius:12px; padding:11px 14px; font-family:inherit; font-size:0.95rem; outline:none;">
+      <datalist id="listaBrawlersSilueta">${opcionesDatalist}</datalist>
+      <button id="btnEnviarSilueta" onclick="comprobarRespuestaSilueta()"
+              style="background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:11px 18px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 3px 0 #000;">
+        ✅ PROBAR
       </button>
-    `).join("")}
+    </div>
   `;
+
+  setTimeout(() => {
+    const inp = document.getElementById("inputSiluetaRespuesta");
+    if (inp) inp.focus();
+  }, 60);
 }
 
-function elegirOpcionSilueta(btnEl, nombreElegido) {
+function normalizarNombreSilueta(txt) {
+  return String(txt || "")
+    .trim()
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function comprobarRespuestaSilueta() {
   if (!intrusoActivo || intrusoBloqueadoClic) return;
+
+  const inp = document.getElementById("inputSiluetaRespuesta");
+  const btn = document.getElementById("btnEnviarSilueta");
+  const escrito = inp ? inp.value.trim() : "";
+  if (!escrito) return;
+
   intrusoBloqueadoClic = true;
 
   const grid = document.getElementById("gridIntruso");
@@ -217,13 +240,16 @@ function elegirOpcionSilueta(btnEl, nombreElegido) {
   const rachaEl = document.getElementById("rachaIntrusoTxt");
   const imgSil = document.getElementById("imgSiluetaActual");
 
-  if (btnEl) btnEl.dataset.respondido = "true";
+  if (inp) inp.disabled = true;
+  if (btn) btn.disabled = true;
   if (imgSil) imgSil.style.filter = "brightness(1) drop-shadow(0 0 14px #ffcc00)";
 
-  if (nombreElegido === intrusoCorrecto) {
-    if (btnEl) {
-      btnEl.style.borderColor = "#68fd58";
-      btnEl.style.background = "rgba(104, 253, 88, 0.28)";
+  const esAcierto = normalizarNombreSilueta(escrito) === normalizarNombreSilueta(intrusoCorrecto);
+
+  if (esAcierto) {
+    if (inp) {
+      inp.style.borderColor = "#68fd58";
+      inp.style.background = "rgba(104, 253, 88, 0.25)";
     }
     intrusoRacha++;
     if (typeof tocarSonido === "function") tocarSonido("ganar");
@@ -244,9 +270,9 @@ function elegirOpcionSilueta(btnEl, nombreElegido) {
       if (intrusoActivo) generarRondaSilueta();
     }, 1300);
   } else {
-    if (btnEl) {
-      btnEl.style.borderColor = "#ff3b3b";
-      btnEl.style.background = "rgba(255, 59, 59, 0.28)";
+    if (inp) {
+      inp.style.borderColor = "#ff3b3b";
+      inp.style.background = "rgba(255, 59, 59, 0.25)";
     }
     intrusoActivo = false;
     if (typeof tocarSonido === "function") tocarSonido("tic");
@@ -257,7 +283,7 @@ function elegirOpcionSilueta(btnEl, nombreElegido) {
       if (grid) {
         grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">🔄 Jugar otra partida</button>`;
       }
-    }, 1300);
+    }, 1400);
   }
 }
 
