@@ -136,7 +136,7 @@ function aplicarCabeceraRotacion() {
 
   if (MODO_ROTACION_HOY === "silueta") {
     if (h2) h2.innerHTML = `🕵️‍♂️ ADIVINA LA SILUETA <span style="font-size:0.72rem; background:#ff9f1c; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
-    if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+     if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto, +1 🎁 cada 5 y máx. 25 seguidas)`;
   } else {
     if (h2) h2.innerHTML = `🧩 EL INTRUSO <span style="font-size:0.72rem; background:#00d2ff; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
   }
