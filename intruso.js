@@ -263,7 +263,6 @@ function comprobarRespuestaSilueta() {
   if (imgSil) imgSil.style.filter = "brightness(1) drop-shadow(0 0 14px #ffcc00)";
 
   const esAcierto = normalizarNombreSilueta(escrito) === normalizarNombreSilueta(intrusoCorrecto);
-
   if (esAcierto) {
     if (inp) {
       inp.style.borderColor = "#68fd58";
@@ -280,13 +279,27 @@ function comprobarRespuestaSilueta() {
       extraPremio = " 🎁 ¡+1 STARR DROP!";
     }
 
-    if (rachaEl) rachaEl.innerText = `🔥 Racha actual: ${intrusoRacha}`;
+    if (rachaEl) rachaEl.innerText = `🔥 Racha actual: ${intrusoRacha} / 25`;
+
+    if (intrusoRacha >= 25) {
+      intrusoActivo = false;
+      if (msgEl) msgEl.innerHTML = `<span style="color:#ffcc00;">🏆 ¡RACHA MÁXIMA COMPLETADA (25/25)! Era <b>${intrusoCorrecto}</b>.${extraPremio}</span>`;
+      setTimeout(() => {
+        intrusoBloqueadoClic = false;
+        if (grid) {
+          grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#ffcc00; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">🔄 Jugar otra partida</button>`;
+        }
+      }, 1600);
+      return;
+    }
+
     if (msgEl) msgEl.innerHTML = `<span style="color:#68fd58;">✅ ¡EXACTO! Era <b>${intrusoCorrecto}</b>.${extraPremio}</span>`;
 
     setTimeout(() => {
       intrusoBloqueadoClic = false;
       if (intrusoActivo) generarRondaSilueta();
     }, 1300);
+
   } else {
     if (inp) {
       inp.style.borderColor = "#ff3b3b";
