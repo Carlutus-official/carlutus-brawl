@@ -23,15 +23,32 @@ const MISIONES_3DIAS_TANDA_B = [
 ];
 
 
+let devForzarTandaMisiones = null;
+
 function obtenerCicloActual3Dias() {
   const numCiclo = Math.floor(Date.now() / TRES_DIAS_MS);
+  const tandaNatural = (numCiclo % 2 === 0) ? MISIONES_3DIAS_TANDA_A : MISIONES_3DIAS_TANDA_B;
+  const tandaActiva = devForzarTandaMisiones === "A"
+    ? MISIONES_3DIAS_TANDA_A
+    : (devForzarTandaMisiones === "B" ? MISIONES_3DIAS_TANDA_B : tandaNatural);
+
   return {
-    numCiclo: numCiclo,
-    tanda: (numCiclo % 2 === 0) ? MISIONES_3DIAS_TANDA_A : MISIONES_3DIAS_TANDA_B
+    numCiclo: devForzarTandaMisiones ? `dev_${devForzarTandaMisiones}` : numCiclo,
+    tanda: tandaActiva
   };
 }
 
-const MISIONES_3DIAS_DEF = obtenerCicloActual3Dias().tanda;
+let MISIONES_3DIAS_DEF = obtenerCicloActual3Dias().tanda;
+
+function devAlternarTandaMisiones() {
+  const actualEsA = (MISIONES_3DIAS_DEF === MISIONES_3DIAS_TANDA_A);
+  devForzarTandaMisiones = actualEsA ? "B" : "A";
+  MISIONES_3DIAS_DEF = obtenerCicloActual3Dias().tanda;
+  obtenerEstadoMisiones();
+  if (typeof renderizarMisiones === "function") renderizarMisiones();
+  if (typeof tocarSonido === "function") tocarSonido("tic");
+  alert(`✅ Misiones cambiadas a TANDA ${devForzarTandaMisiones}`);
+}
 
 function obtenerEstadoMisiones() {
   const { numCiclo, tanda } = obtenerCicloActual3Dias();
@@ -47,7 +64,7 @@ function obtenerEstadoMisiones() {
     datos = {
       unicas: crearBase(MISIONES_UNICAS_DEF),
       numCiclo: numCiclo,
-      cicloInicio: numCiclo * TRES_DIAS_MS,
+      cicloInicio: Math.floor(Date.now() / TRES_DIAS_MS) * TRES_DIAS_MS,
       ciclo: crearBase(tanda)
     };
   } else {
@@ -58,7 +75,7 @@ function obtenerEstadoMisiones() {
 
     if (datos.numCiclo !== numCiclo || !datos.ciclo) {
       datos.numCiclo = numCiclo;
-      datos.cicloInicio = numCiclo * TRES_DIAS_MS;
+      datos.cicloInicio = Math.floor(Date.now() / TRES_DIAS_MS) * TRES_DIAS_MS;
       datos.ciclo = crearBase(tanda);
     } else {
       tanda.forEach(m => {
