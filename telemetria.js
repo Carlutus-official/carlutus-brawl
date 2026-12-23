@@ -1,6 +1,9 @@
 // --- REGISTRO DE VISITANTES Y VISOR EXCLUSIVO DEV (@CARLUTUS) ---
 let claveDevActual = "";
-let ultimoPerfilBuscadoTelemetria = { tag: "Sin #Tag", nombre: "Visitante" };
+let ultimoPerfilBuscadoTelemetria = JSON.parse(localStorage.getItem("carlutusPerfilGuardadoTel") || "null") || {
+  tag: "Sin #Tag",
+  nombre: "Visitante"
+};
 
 function obtenerIdVisitanteUnico() {
   let vid = localStorage.getItem("carlutusVisitorId");
@@ -77,9 +80,12 @@ async function abrirVisorCuentasDev() {
 
     modal.innerHTML = `
       <div style="background:#0f1322; border:3px solid #ff3b3b; border-radius:16px; max-width:520px; width:100%; max-height:80vh; display:flex; flex-direction:column; padding:16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-          <h3 style="margin:0; color:#ff3b3b;">👥 VISITANTES DE LA WEB (${lista.length})</h3>
-          <button onclick="document.getElementById('modalVisorVisitantes').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-weight:bold;">✖ Cerrar</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:8px; flex-wrap:wrap;">
+          <h3 style="margin:0; color:#ff3b3b; font-size:1rem;">👥 VISITANTES DE LA WEB (${lista.length})</h3>
+          <div style="display:flex; gap:6px;">
+            <button onclick="abrirVisorCuentasDev()" style="background:#00d2ff; color:#000; border:none; border-radius:8px; padding:6px 10px; cursor:pointer; font-weight:bold;">🔄 Actualizar</button>
+            <button onclick="document.getElementById('modalVisorVisitantes').remove()" style="background:#333; color:#fff; border:none; border-radius:8px; padding:6px 12px; cursor:pointer; font-weight:bold;">✖ Cerrar</button>
+          </div>
         </div>
         <div style="overflow-y:auto; flex:1; padding-right:4px;">${filas}</div>
       </div>
@@ -117,6 +123,7 @@ window.addEventListener("load", async () => {
     mostrarPerfil = function(j) {
       if (j && j.tag) {
         ultimoPerfilBuscadoTelemetria = { tag: j.tag, nombre: j.name || "Jugador" };
+        localStorage.setItem("carlutusPerfilGuardadoTel", JSON.stringify(ultimoPerfilBuscadoTelemetria));
         enviarProgresoAlServidor();
       }
       return origPerfilTel.apply(this, arguments);
