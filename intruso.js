@@ -263,6 +263,7 @@ function comprobarRespuestaSilueta() {
   if (imgSil) imgSil.style.filter = "brightness(1) drop-shadow(0 0 14px #ffcc00)";
 
   const esAcierto = normalizarNombreSilueta(escrito) === normalizarNombreSilueta(intrusoCorrecto);
+
   if (esAcierto) {
     if (inp) {
       inp.style.borderColor = "#68fd58";
@@ -270,10 +271,10 @@ function comprobarRespuestaSilueta() {
     }
     intrusoRacha++;
     if (typeof tocarSonido === "function") tocarSonido("ganar");
-    if (typeof ganarXpMaestria === "function") ganarXpMaestria(10, "Silueta");
+    if (typeof ganarXpMaestria === "function") ganarXpMaestria(4, "Silueta");
 
     let extraPremio = "";
-    if (intrusoRacha % 5 === 0 && typeof starrEstado !== "undefined") {
+    if (intrusoRacha % 10 === 0 && typeof starrEstado !== "undefined") {
       starrEstado.drops = (starrEstado.drops || 0) + 1;
       if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
       extraPremio = " 🎁 ¡+1 STARR DROP!";
@@ -299,7 +300,6 @@ function comprobarRespuestaSilueta() {
       intrusoBloqueadoClic = false;
       if (intrusoActivo) generarRondaSilueta();
     }, 1300);
-
   } else {
     if (inp) {
       inp.style.borderColor = "#ff3b3b";
@@ -317,6 +317,7 @@ function comprobarRespuestaSilueta() {
     }, 1400);
   }
 }
+
 
 function generarRondaIntruso() {
   const grid = document.getElementById("gridIntruso");
