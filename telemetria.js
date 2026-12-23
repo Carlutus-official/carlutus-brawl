@@ -1,4 +1,4 @@
-// --- REGISTRO DE VISITANTES CON APODO Y VISOR EXCLUSIVO DEV (@CARLUTUS) ---
+// --- REGISTRO DE VISITANTES CON APODO + #TAG Y VISOR EXCLUSIVO DEV (@CARLUTUS) ---
 let claveDevActual = "";
 let ultimoPerfilBuscadoTelemetria = JSON.parse(localStorage.getItem("carlutusPerfilGuardadoTel") || "null") || {
   tag: "Sin #Tag",
@@ -10,18 +10,25 @@ function obtenerApodoVisitante() {
 }
 
 function pedirApodoPrimeraVez() {
-  if (obtenerApodoVisitante()) return;
+  if (obtenerApodoVisitante() && ultimoPerfilBuscadoTelemetria.tag !== "Sin #Tag") return;
 
   const overlay = document.createElement("div");
   overlay.id = "modalPedirApodo";
-  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.88); z-index:10005; display:flex; align-items:center; justify-content:center; padding:15px;";
+  overlay.style.cssText = "position:fixed; inset:0; background:rgba(0,0,0,0.9); z-index:10005; display:flex; align-items:center; justify-content:center; padding:15px;";
   overlay.innerHTML = `
-    <div style="background:#161d33; border:3px solid #ffcc00; border-radius:18px; max-width:380px; width:100%; padding:22px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.9);">
-      <div style="font-size:2.5rem; margin-bottom:6px;">🎮</div>
+    <div style="background:#161d33; border:3px solid #ffcc00; border-radius:18px; max-width:390px; width:100%; padding:22px; text-align:center; box-shadow:0 10px 30px rgba(0,0,0,0.9);">
+      <div style="font-size:2.4rem; margin-bottom:6px;">🎮</div>
       <h2 style="margin:0 0 8px 0; color:#ffcc00; font-size:1.3rem;">¡BIENVENIDO A CARLUTUS BRAWL!</h2>
-      <p style="color:#ccc; font-size:0.9rem; margin:0 0 14px 0;">Elige tu nombre o apodo de jugador para guardar tu progreso:</p>
-      <input id="inputApodoNuevo" type="text" maxlength="20" placeholder="Ej: CarlutusPro..." style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:2px solid #00d2ff; background:#0f1322; color:#fff; font-size:1rem; font-family:inherit; text-align:center; margin-bottom:14px;">
-      <button onclick="guardarApodoElegido()" style="width:100%; background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:10px; font-family:inherit; font-weight:bold; font-size:1rem; cursor:pointer; box-shadow:0 4px 0 #000;">✅ GUARDAR Y ENTRAR</button>
+      <p style="color:#ccc; font-size:0.88rem; margin:0 0 14px 0;">Introduce tu apodo y tu #Tag de Brawl Stars para registrar tu perfil:</p>
+      
+      <input id="inputApodoNuevo" type="text" maxlength="20" placeholder="Tu apodo (Ej: CarlutusPro)" value="${obtenerApodoVisitante()}"
+             style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:2px solid #00d2ff; background:#0f1322; color:#fff; font-size:0.95rem; font-family:inherit; text-align:center; margin-bottom:10px;">
+      
+      <input id="inputTagInicialNuevo" type="text" maxlength="15" placeholder="Tu #Tag (Ej: #2PP98L0)"
+             onkeydown="if(event.key==='Enter') guardarApodoElegido()"
+             style="width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:2px solid #ffcc00; background:#0f1322; color:#ffcc00; font-weight:bold; font-size:0.95rem; font-family:inherit; text-align:center; text-transform:uppercase; margin-bottom:14px;">
+      
+      <button onclick="guardarApodoElegido()" style="width:100%; background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:11px; font-family:inherit; font-weight:bold; font-size:1rem; cursor:pointer; box-shadow:0 4px 0 #000;">✅ GUARDAR Y ENTRAR</button>
     </div>
   `;
   document.body.appendChild(overlay);
@@ -32,12 +39,36 @@ function pedirApodoPrimeraVez() {
 }
 
 function guardarApodoElegido() {
-  const inp = document.getElementById("inputApodoNuevo");
-  let apodo = inp ? inp.value.trim() : "";
+  const inpApodo = document.getElementById("inputApodoNuevo");
+  const inpTag = document.getElementById("inputTagInicialNuevo");
+
+  let apodo = inpApodo ? inpApodo.value.trim() : "";
+  let tagRaw = inpTag ? inpTag.value.trim().toUpperCase().replace(/\s+/g, "") : "";
+
   if (!apodo) {
-    apodo = "Brawler_" + Math.floor(100 + Math.random() * 900);
+    alert("⚠️ Por favor, escribe tu apodo o nombre.");
+    if (inpApodo) inpApodo.focus();
+    return;
   }
+
+  if (!tagRaw || tagRaw.replace("#", "").length < 3) {
+    alert("⚠️ Por favor, introduce tu #Tag válido de Brawl Stars (Ej: #2PP98L0).");
+    if (inpTag) inpTag.focus();
+    return;
+  }
+
+  const tagFormateado = tagRaw.startsWith("#") ? tagRaw : "#" + tagRaw;
+
   localStorage.setItem("carlutusApodoUsuario", apodo);
+  ultimoPerfilBuscadoTelemetria = { tag: tagFormateado, nombre: apodo };
+  localStorage.setItem("carlutusPerfilGuardadoTel", JSON.stringify(ultimoPerfilBuscadoTelemetria));
+
+  // Rellenar también el buscador de #Tag principal si existe
+  const buscadorInp = document.getElementById("inputTagJugador") || document.getElementById("tagInput");
+  if (buscadorInp) {
+    buscadorInp.value = tagFormateado;
+  }
+
   const modal = document.getElementById("modalPedirApodo");
   if (modal) modal.remove();
   if (typeof tocarSonido === "function") tocarSonido("ganar");
@@ -116,7 +147,6 @@ async function abrirVisorCuentasDev() {
           <div style="margin-top:4px; color:#fff;">
             🎖️ <b>${u.rango}</b> (${u.xp} XP) | 🥊 <b>${u.brawlers}</b> Brawlers | 🎁 ${u.drops} | 🪙 ${u.monedas}
           </div>
-          <div style="color:#66759c; font-size:0.72rem; margin-top:2px;">Apodo: ${u.nombre}</div>
         </div>
       `).join("");
 
@@ -166,7 +196,8 @@ window.addEventListener("load", async () => {
     const origPerfilTel = mostrarPerfil;
     mostrarPerfil = function(j) {
       if (j && j.tag) {
-        ultimoPerfilBuscadoTelemetria = { tag: j.tag, nombre: j.name || "Jugador" };
+        const apodoAct = obtenerApodoVisitante();
+        ultimoPerfilBuscadoTelemetria = { tag: j.tag, nombre: apodoAct || j.name || "Jugador" };
         localStorage.setItem("carlutusPerfilGuardadoTel", JSON.stringify(ultimoPerfilBuscadoTelemetria));
         enviarProgresoAlServidor();
       }
