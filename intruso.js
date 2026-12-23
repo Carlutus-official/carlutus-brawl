@@ -5,7 +5,32 @@ let intrusoCorrecto = "";
 let intrusoExplicacionFallo = "";
 let mapaFotosIntruso = {};
 
-const MODO_ROTACION_HOY = (new Date().getDate() % 2 === 1) ? "silueta" : "intruso";
+let MODO_ROTACION_HOY = (new Date().getDate() % 2 === 1) ? "silueta" : "intruso";
+
+function devAlternarModoRotativo() {
+  MODO_ROTACION_HOY = (MODO_ROTACION_HOY === "silueta") ? "intruso" : "silueta";
+  intrusoActivo = false;
+  intrusoBloqueadoClic = false;
+  intrusoRacha = 0;
+
+  const caja = document.getElementById("gridIntruso")?.parentElement;
+  if (caja) {
+    const desc = caja.querySelector("p");
+    if (desc && MODO_ROTACION_HOY === "intruso") {
+      desc.innerHTML = `3 Brawlers comparten <b>Calidad, Rol o Año de salida</b> y 1 es el intruso. ¡Descúbrelo! (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+    }
+  }
+  aplicarCabeceraRotacion();
+
+  const msgEl = document.getElementById("mensajeIntruso");
+  if (msgEl) msgEl.innerText = "Pulsa empezar para jugar";
+
+  const grid = document.getElementById("gridIntruso");
+  if (grid) {
+    grid.innerHTML = `<button onclick="iniciarPartidaIntruso()" style="grid-column: span 2; background:#68fd58; color:#000; border:2.5px solid #000; border-radius:12px; padding:12px; font-family:inherit; font-weight:bold; cursor:pointer; box-shadow:0 4px 0 #000;">▶️ EMPEZAR PARTIDA</button>`;
+  }
+}
+
 
 const DATOS_EXTRA_INTRUSO = {
   "Shelly": { rol: "Destructor", anio: "2017" }, "Nita": { rol: "Destructor", anio: "2017" },
