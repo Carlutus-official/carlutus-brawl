@@ -131,7 +131,7 @@ function aplicarCabeceraRotacion() {
 
   if (MODO_ROTACION_HOY === "silueta") {
     if (h2) h2.innerHTML = `🕵️‍♂️ ADIVINA LA SILUETA <span style="font-size:0.72rem; background:#ff9f1c; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
-    if (desc) desc.innerHTML = `Mira la sombra oscura y adivina qué Brawler es entre 4 opciones. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+     if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
   } else {
     if (h2) h2.innerHTML = `🧩 EL INTRUSO <span style="font-size:0.72rem; background:#00d2ff; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
   }
@@ -157,6 +157,7 @@ async function iniciarPartidaIntruso() {
   if (!intrusoActivo) {
     guardarPartidaIntrusoHoy();
     intrusoRacha = 0;
+    siluetasUsadasPartida = [];
     intrusoActivo = true;
     intrusoBloqueadoClic = false;
   }
@@ -174,6 +175,8 @@ async function iniciarPartidaIntruso() {
   }
 }
 
+let siluetasUsadasPartida = [];
+
 function generarRondaSilueta() {
   const grid = document.getElementById("gridIntruso");
   if (!grid) return;
@@ -182,7 +185,15 @@ function generarRondaSilueta() {
   const conFoto = baseStarr.filter(b => b.nombre !== "Starr Nova" && obtenerFotoPorNombreIntruso(b.nombre) !== "");
   if (conFoto.length < 4) return;
 
-  const ganador = conFoto[Math.floor(Math.random() * conFoto.length)];
+  // Filtrar los que ya salieron en esta partida para que no se repitan
+  let disponibles = conFoto.filter(b => !siluetasUsadasPartida.includes(b.nombre));
+  if (disponibles.length === 0) {
+    siluetasUsadasPartida = [];
+    disponibles = conFoto;
+  }
+
+  const ganador = disponibles[Math.floor(Math.random() * disponibles.length)];
+  siluetasUsadasPartida.push(ganador.nombre);
   intrusoCorrecto = ganador.nombre;
 
   const urlRetrato = obtenerFotoPorNombreIntruso(ganador.nombre);
@@ -195,7 +206,7 @@ function generarRondaSilueta() {
   grid.innerHTML = `
     <div style="grid-column: span 2; background:#0b0f1d; border:2px solid #2a3559; border-radius:14px; padding:18px; text-align:center;">
       <img id="imgSiluetaActual" src="${urlCuerpoEntero}"
-           onerror="this.onerror=null; this.src='${urlRetrato}';"
+           onerror="this.onerror=null; generarRondaSilueta();"
            alt="Silueta"
            style="width:170px; height:170px; object-fit:contain; filter:brightness(0) contrast(1000%) drop-shadow(0 0 5px rgba(0, 210, 255, 0.9)); transition:filter 0.4s ease;">
     </div>
@@ -216,6 +227,7 @@ function generarRondaSilueta() {
     if (inp) inp.focus();
   }, 60);
 }
+
 
 function normalizarNombreSilueta(txt) {
   return String(txt || "")
