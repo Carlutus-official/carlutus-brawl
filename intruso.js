@@ -17,7 +17,7 @@ function devAlternarModoRotativo() {
   if (caja) {
     const desc = caja.querySelector("p");
     if (desc && MODO_ROTACION_HOY === "intruso") {
-      desc.innerHTML = `3 Brawlers comparten <b>Calidad, Rol o Año de salida</b> y 1 es el intruso. ¡Descúbrelo! (+10 XP por acierto y +1 🎁 cada 5 seguidas)`;
+      desc.innerHTML = `3 Brawlers comparten <b>Calidad, Rol o Año de salida</b> y 1 es el intruso. ¡Descúbrelo! (+4 XP por acierto y +1 🎁 cada 10 seguidas)`;
     }
   }
   aplicarCabeceraRotacion();
@@ -136,7 +136,7 @@ function aplicarCabeceraRotacion() {
 
   if (MODO_ROTACION_HOY === "silueta") {
     if (h2) h2.innerHTML = `🕵️‍♂️ ADIVINA LA SILUETA <span style="font-size:0.72rem; background:#ff9f1c; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
-     if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+10 XP por acierto, +1 🎁 cada 5 y máx. 25 seguidas)`;
+      if (desc) desc.innerHTML = `Mira la sombra oscura y escribe el nombre del Brawler que se esconde. (+4 XP por acierto, +1 🎁 cada 10 y máx. 25 seguidas)`;
   } else {
     if (h2) h2.innerHTML = `🧩 EL INTRUSO <span style="font-size:0.72rem; background:#00d2ff; color:#000; padding:2px 7px; border-radius:6px; vertical-align:middle;">ROTACIÓN HOY</span>`;
   }
