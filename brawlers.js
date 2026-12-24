@@ -1,5 +1,6 @@
 const brawlersDB = {
   "Especial": [
+    { n: "Shelly", g: ["Paso adelante", "Tiro al plato"], e: ["Choque de proyectiles", "Primeros auxilios"], h: "Doble cañón" },
     { n: "Nita", g: ["Garras de oso", "Piel protectora"], e: ["Hermano oso", "Zarpazo veloz"], h: "Hiperoso" },
     { n: "Colt", g: ["Recarga rápida", "Bala de plata"], e: ["Botas veloces", "Pistoletazo"], h: "Empuñadura doble" },
     { n: "Bull", g: ["Filete jugoso", "Pisoteador"], e: ["Bárbaro", "Tipo duro"], h: "Mandíbulas de acero" },
