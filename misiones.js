@@ -282,3 +282,11 @@ window.addEventListener("load", () => {
     };
   }
 });
+
+function devResetearMisiones() {
+  localStorage.removeItem("carlutusMisiones");
+  obtenerEstadoMisiones();
+  renderizarMisiones();
+  if (typeof tocarSonido === "function") tocarSonido("tic");
+  alert("✅ Todas las misiones (únicas y de 3 días) se han reseteado a 0.");
+}
