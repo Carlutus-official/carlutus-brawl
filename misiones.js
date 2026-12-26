@@ -140,9 +140,19 @@ function reclamarMision(tipo, id) {
     if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
   }
 
-  if (def.premio.legendario && typeof iniciarAperturaStarr === "function") {
-    iniciarAperturaStarr(4);
+  if (def.premio.legendario) {
+    if (typeof abrirStarrLegendarioDirecto === "function") {
+      abrirStarrLegendarioDirecto();
+    } else if (typeof iniciarAperturaStarr === "function") {
+      const overlay = document.getElementById("overlayStarrDrop");
+      if (overlay) overlay.style.display = "flex";
+      iniciarAperturaStarr(4);
+    } else if (typeof starrEstado !== "undefined") {
+      starrEstado.drops = (starrEstado.drops || 0) + 1;
+      if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
+    }
   }
+
 
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   renderizarMisiones();
