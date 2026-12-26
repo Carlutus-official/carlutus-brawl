@@ -121,7 +121,14 @@ function reclamarMision(tipo, id) {
   const def = listaDef.find(m => m.id === id);
   const est = datos[tipo] && datos[tipo][id];
 
-  if (!def || !est || est.ok || est.prog < def.meta) return;
+  if (!def || !est || est.ok) return;
+
+  // Sincronizar el XP actual de Maestría antes de comprobar si se puede reclamar
+  if ((id === "u_oro1" || id === "u_mitico2") && typeof obtenerDatosMaestria === "function") {
+    est.prog = obtenerDatosMaestria().xp || 0;
+  }
+
+  if (est.prog < def.meta) return;
 
   est.ok = true;
   localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
@@ -140,6 +147,7 @@ function reclamarMision(tipo, id) {
   if (typeof tocarSonido === "function") tocarSonido("ganar");
   renderizarMisiones();
 }
+
 
 function crearHtmlTarjetaMision(tipo, def, est) {
   const prog = Math.min(def.meta, est.prog || 0);
