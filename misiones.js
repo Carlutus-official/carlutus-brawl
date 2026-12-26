@@ -201,4 +201,66 @@ window.addEventListener("load", () => {
   renderizarMisiones();
   actualizarRelojMisiones();
   setInterval(actualizarRelojMisiones, 60000);
+
+  // 1. Detectar compras en la tienda Starr y apertura de Starr Drops
+  if (typeof guardarProgresoStarr === "function") {
+    let dropsPrev = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
+    let monedasPrev = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
+    let creditosPrev = (typeof starrEstado !== "undefined") ? (starrEstado.creditos || 0) : 0;
+
+    const origGuardarStarr = guardarProgresoStarr;
+    guardarProgresoStarr = function() {
+      const res = origGuardarStarr.apply(this, arguments);
+      if (typeof starrEstado !== "undefined") {
+        const dropsAct = starrEstado.drops || 0;
+        const monedasAct = starrEstado.monedas || 0;
+        const creditosAct = starrEstado.creditos || 0;
+
+        // Si bajaron monedas o tickets pero subieron drops/brawlers -> es una compra en tienda
+        if (monedasAct < monedasPrev || creditosAct < creditosPrev) {
+          avanzarMision("ciclo", "b_comprar2", 1);
+          if (dropsAct > dropsPrev) {
+            avanzarMision("ciclo", "c_comprar4", dropsAct - dropsPrev);
+          }
+          if ((monedasPrev - monedasAct) >= 500 || (creditosPrev - creditosAct) >= 150) {
+            avanzarMision("unicas", "u_leg", 1);
+          }
+        }
+        dropsPrev = dropsAct;
+        monedasPrev = monedasAct;
+        creditosPrev = creditosAct;
+      }
+      return res;
+    };
+  }
+
+  // 2. Detectar cada vez que se abre un Starr Drop
+  if (typeof abrirStarrDropFinal === "function") {
+    const origAbrirStarr = abrirStarrDropFinal;
+    abrirStarrDropFinal = function() {
+      avanzarMision("ciclo", "c_abrir5", 1);
+      avanzarMision("ciclo", "b_abrir8", 1);
+      return origAbrirStarr.apply(this, arguments);
+    };
+  }
+
+  // 3. Detectar ganancia de XP de Maestría
+  if (typeof ganarXpMaestria === "function") {
+    const origXp = ganarXpMaestria;
+    ganarXpMaestria = function(cant) {
+      if (Number(cant) > 0) {
+        avanzarMision("ciclo", "b_xp250", Number(cant));
+      }
+      return origXp.apply(this, arguments);
+    };
+  }
+
+  // 4. Detectar búsqueda de perfil #Tag
+  if (typeof mostrarPerfil === "function") {
+    const origPerfilM = mostrarPerfil;
+    mostrarPerfil = function(j) {
+      if (j && j.tag) avanzarMision("unicas", "u_tag", 1);
+      return origPerfilM.apply(this, arguments);
+    };
+  }
 });
