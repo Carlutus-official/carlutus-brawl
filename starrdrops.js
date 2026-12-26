@@ -421,3 +421,22 @@ function devResetLimites() {
   alert("✅ Límites diarios de todos los minijuegos reseteados a 0/3.");
 
 }
+
+function abrirLegendarioMision() {
+  // Buscar la pantalla completa de Starr Drops y mostrarla
+  const pantallas = document.querySelectorAll("[id*='starr' i], [id*='Starr'], [class*='overlay' i], [class*='modal' i]");
+  pantallas.forEach(el => {
+    if (el.innerHTML.includes("Toca") || el.id.toLowerCase().includes("overlay") || el.id.toLowerCase().includes("pantalla")) {
+      el.style.display = "flex";
+    }
+  });
+
+  // Forzar calidad Legendaria (índice 4) y saltar directamente a los 4 toques listos para abrir
+  if (typeof rarezaActualStarr !== "undefined") rarezaActualStarr = 4;
+  if (typeof nivelStarr !== "undefined") nivelStarr = 4;
+  if (typeof toquesStarr !== "undefined") toquesStarr = 4;
+  if (typeof toques !== "undefined") toques = 4;
+
+  if (typeof actualizarVisualEstrella === "function") actualizarVisualEstrella();
+  if (typeof clicPantallaStarr === "function") clicPantallaStarr();
+}
