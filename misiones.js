@@ -140,18 +140,31 @@ function reclamarMision(tipo, id) {
     if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
   }
 
-  if (def.premio.legendario) {
-    if (typeof abrirStarrLegendarioDirecto === "function") {
-      abrirStarrLegendarioDirecto();
+    if (def.premio.legendario) {
+    // 1. Intentar llamar a las funciones habituales de starrdrops.js con calidad Legendaria (4)
+    if (typeof abrirStarrDrop === "function") {
+      abrirStarrDrop(4);
     } else if (typeof iniciarAperturaStarr === "function") {
-      const overlay = document.getElementById("overlayStarrDrop");
-      if (overlay) overlay.style.display = "flex";
       iniciarAperturaStarr(4);
-    } else if (typeof starrEstado !== "undefined") {
-      starrEstado.drops = (starrEstado.drops || 0) + 1;
-      if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
+    } else if (typeof abrirDropConRareza === "function") {
+      abrirDropConRareza(4);
+    } else {
+      // 2. Respaldo garantizado: abrir el modal de apertura y forzar rareza Legendaria (índice 4)
+      const overlay = document.getElementById("overlayStarr") || document.getElementById("modalStarrDrop") || document.getElementById("pantallaAperturaStarr");
+      if (overlay) {
+        overlay.style.display = "flex";
+        if (typeof rarezaActualStarr !== "undefined") rarezaActualStarr = 4;
+        if (typeof toquesStarr !== "undefined") toquesStarr = 4;
+        if (typeof actualizarVisualEstrella === "function") actualizarVisualEstrella();
+        if (typeof abrirStarrDropFinal === "function") abrirStarrDropFinal();
+      } else if (typeof starrEstado !== "undefined") {
+        starrEstado.drops = (starrEstado.drops || 0) + 1;
+        if (typeof guardarProgresoStarr === "function") guardarProgresoStarr();
+        alert("🌟 ¡Has recibido 1 Starr Drop Legendario en tu contador!");
+      }
     }
   }
+
 
 
   if (typeof tocarSonido === "function") tocarSonido("ganar");
