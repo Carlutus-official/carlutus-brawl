@@ -430,12 +430,11 @@ function abrirLegendarioMision() {
     }
   });
 
-  if (typeof rarezaActualStarr !== "undefined") rarezaActualStarr = 4;
-  if (typeof nivelStarr !== "undefined") nivelStarr = 4;
-  if (typeof rarezaIndex !== "undefined") rarezaIndex = 4;
-  if (typeof toquesStarr !== "undefined") toquesStarr = 4;
-  if (typeof toques !== "undefined") toques = 4;
+  toquesActuales = 4;
+  rarezaIdx = 4;
+  starrAbierto = false;
 
   if (typeof actualizarVisualEstrella === "function") actualizarVisualEstrella();
   if (typeof abrirStarrDropFinal === "function") abrirStarrDropFinal();
 }
+
