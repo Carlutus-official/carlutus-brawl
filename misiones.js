@@ -52,7 +52,7 @@ function devAlternarTandaMisiones() {
 
 function obtenerEstadoMisiones() {
   const { numCiclo, tanda } = obtenerCicloActual3Dias();
-  let datos = JSON.parse(localStorage.getItem("carlutusMisiones") || "null");
+  let datos = JSON.parse(localStofunction avanzarMisionrage.getItem("carlutusMisiones") || "null");
 
   const crearBase = (listaDef) => {
     const obj = {};
@@ -303,3 +303,23 @@ window.addEventListener("load", () => {
     };
   }
 });
+
+function avanzarMision(tipo, id, cantidad) {
+  const cant = Number(cantidad) || 1;
+  const datos = obtenerEstadoMisiones();
+  let huboCambio = false;
+
+  if (datos.unicas && datos.unicas[id] && !datos.unicas[id].ok) {
+    datos.unicas[id].prog = (datos.unicas[id].prog || 0) + cant;
+    huboCambio = true;
+  }
+  if (datos.ciclo && datos.ciclo[id] && !datos.ciclo[id].ok) {
+    datos.ciclo[id].prog = (datos.ciclo[id].prog || 0) + cant;
+    huboCambio = true;
+  }
+
+  if (huboCambio) {
+    localStorage.setItem("carlutusMisiones", JSON.stringify(datos));
+    if (typeof renderizarMisiones === "function") renderizarMisiones();
+  }
+}
