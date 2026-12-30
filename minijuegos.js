@@ -137,6 +137,7 @@ function probarIntentoBrawldle() {
   if (esNombre) {
     brawldleRacha++;
     localStorage.setItem("brawldleRacha", brawldleRacha);
+    if (typeof avanzarMision === "function" && brawldleIntentos <= 3) avanzarMision("ciclo", "c_brawldle", 1);
     if (typeof darRecompensaJuego === "function") {
       const bonusMonedas = brawldleIntentos <= 3 ? 50 : 0;
       darRecompensaJuego(1, bonusMonedas, "¡Brawldle acertado!");
@@ -222,6 +223,7 @@ function responderHoL(eleccion) {
 
   if (acierto) {
     holPuntos++;
+    if (typeof avanzarMision === "function") avanzarMision("ciclo", "c_racha7", 1);
     if (typeof darRecompensaJuego === "function") {
       const dropBonus = (holPuntos % 3 === 0) ? 1 : 0;
       darRecompensaJuego(dropBonus, 30, dropBonus ? "¡Racha de 3 en Copas!" : "");
