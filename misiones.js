@@ -214,7 +214,7 @@ window.addEventListener("load", () => {
   actualizarRelojMisiones();
   setInterval(actualizarRelojMisiones, 60000);
 
-  // 1. Detectar compras en la tienda Starr y apertura de Starr Drops
+  // 1. Detectar compras y recompensas mediante guardarProgresoStarr
   if (typeof guardarProgresoStarr === "function") {
     let dropsPrev = (typeof starrEstado !== "undefined") ? (starrEstado.drops || 0) : 0;
     let monedasPrev = (typeof starrEstado !== "undefined") ? (starrEstado.monedas || 0) : 0;
@@ -228,11 +228,12 @@ window.addEventListener("load", () => {
         const monedasAct = starrEstado.monedas || 0;
         const creditosAct = starrEstado.creditos || 0;
 
-        // Si bajaron monedas o tickets pero subieron drops/brawlers -> es una compra en tienda
+        // Si gastó monedas o tickets -> compra en tienda
         if (monedasAct < monedasPrev || creditosAct < creditosPrev) {
           avanzarMision("ciclo", "b_comprar2", 1);
-          if (dropsAct > dropsPrev) {
-            avanzarMision("ciclo", "c_comprar4", dropsAct - dropsPrev);
+          const diferenciaDrops = dropsAct - dropsPrev;
+          if (diferenciaDrops > 0) {
+            avanzarMision("ciclo", "c_comprar4", diferenciaDrops);
           }
           if ((monedasPrev - monedasAct) >= 500 || (creditosPrev - creditosAct) >= 150) {
             avanzarMision("unicas", "u_leg", 1);
@@ -246,22 +247,28 @@ window.addEventListener("load", () => {
     };
   }
 
-  // 2. Detectar cada vez que se abre un Starr Drop
-  if (typeof abrirStarrDropFinal === "function") {
-    const origAbrirStarr = abrirStarrDropFinal;
-    abrirStarrDropFinal = function() {
-      avanzarMision("ciclo", "c_abrir5", 1);
-      avanzarMision("ciclo", "b_abrir8", 1);
-      return origAbrirStarr.apply(this, arguments);
-    };
-  }
+  // 2. Detectar apertura de cualquier Starr Drop (enganchando todas las variantes posibles)
+  ["abrirStarrDropFinal", "mostrarRecompensaStarr", "entregarPremioStarr", "finalizarAperturaStarr"].forEach(fnName => {
+    if (typeof window[fnName] === "function") {
+      const origFn = window[fnName];
+      window[fnName] = function() {
+        avanzarMision("ciclo", "c_abrir5", 1);
+        avanzarMision("ciclo", "b_abrir8", 1);
+        return origFn.apply(this, arguments);
+      };
+    }
+  });
 
-  // 3. Detectar ganancia de XP de Maestría
+  // 3. Detectar ganancia de XP (y sumar también XP ganado en minijuegos si se llama ganarXpMaestria)
   if (typeof ganarXpMaestria === "function") {
     const origXp = ganarXpMaestria;
-    ganarXpMaestria = function(cant) {
-      if (Number(cant) > 0) {
-        avanzarMision("ciclo", "b_xp250", Number(cant));
+    ganarXpMaestria = function(cant, origen) {
+      const num = Number(cant) || 0;
+      if (num > 0) {
+        avanzarMision("ciclo", "b_xp250", num);
+        if (origen === "Brawldle") {
+          avanzarMision("ciclo", "c_brawldle", 1);
+        }
       }
       return origXp.apply(this, arguments);
     };
@@ -275,12 +282,14 @@ window.addEventListener("load", () => {
       return origPerfilM.apply(this, arguments);
     };
   }
-});
 
-function devResetearMisiones() {
-  localStorage.removeItem("carlutusMisiones");
-  obtenerEstadoMisiones();
-  renderizarMisiones();
-  if (typeof tocarSonido === "function") tocarSonido("tic");
-  alert("✅ Todas las misiones (únicas y de 3 días) se han reseteado a 0.");
-}
+  // 5. Detectar descarga de foto de perfil por clic en cualquier enlace/botón de descarga
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button, a");
+    if (!target) return;
+    const txt = (target.innerText || target.id || "").toLowerCase();
+    if (txt.includes("descargar") || target.hasAttribute("download")) {
+      avanzarMision("unicas", "u_foto", 1);
+    }
+  });
+});
