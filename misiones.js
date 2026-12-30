@@ -259,20 +259,18 @@ window.addEventListener("load", () => {
     }
   });
 
-  // 3. Detectar ganancia de XP (y sumar también XP ganado en minijuegos si se llama ganarXpMaestria)
+    // 3. Detectar ganancia de XP
   if (typeof ganarXpMaestria === "function") {
     const origXp = ganarXpMaestria;
     ganarXpMaestria = function(cant, origen) {
       const num = Number(cant) || 0;
       if (num > 0) {
         avanzarMision("ciclo", "b_xp250", num);
-        if (origen === "Brawldle") {
-          avanzarMision("ciclo", "c_brawldle", 1);
-        }
       }
       return origXp.apply(this, arguments);
     };
   }
+
 
   // 4. Detectar búsqueda de perfil #Tag
   if (typeof mostrarPerfil === "function") {
